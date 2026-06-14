@@ -1,9 +1,9 @@
 {
-  "loc": 36356,
-  "files": 349,
+  "loc": 36891,
+  "files": 354,
   "contentFiles": 42,
-  "tests": 298,
+  "tests": 307,
   "routes": 59,
-  "commits": 262,
-  "generatedAt": "2026-06-12T17:35:12Z"
+  "commits": 264,
+  "generatedAt": "2026-06-14T13:37:16Z"
 }
