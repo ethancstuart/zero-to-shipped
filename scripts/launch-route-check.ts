@@ -1,4 +1,5 @@
 const baseUrl = process.env.LAUNCH_BASE_URL ?? "http://localhost:3000";
+const timeoutMs = Number(process.env.LAUNCH_ROUTE_TIMEOUT_MS ?? "15000");
 
 const routes = [
   "/",
@@ -34,11 +35,14 @@ type RouteResult = {
 
 async function checkRoute(route: string): Promise<RouteResult> {
   const url = new URL(route, baseUrl);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(url, {
       method: "GET",
       redirect: "manual",
+      signal: controller.signal,
       headers: {
         "user-agent": "zero-to-ship-launch-check/1.0",
       },
@@ -53,17 +57,31 @@ async function checkRoute(route: string): Promise<RouteResult> {
       message: ok ? "OK" : `${response.status} ${response.statusText}`,
     };
   } catch (error) {
+    const message =
+      error instanceof Error && error.name === "AbortError"
+        ? `Timed out after ${timeoutMs}ms`
+        : error instanceof Error
+          ? error.message
+          : "Unknown fetch error";
+
     return {
       route,
       status: "ERROR",
       ok: false,
-      message: error instanceof Error ? error.message : "Unknown fetch error",
+      message,
     };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
 async function main() {
-  const results = await Promise.all(routes.map(checkRoute));
+  const results: RouteResult[] = [];
+
+  for (const route of routes) {
+    results.push(await checkRoute(route));
+  }
+
   const failed = results.filter((result) => !result.ok);
 
   for (const result of results) {
