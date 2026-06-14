@@ -17,10 +17,10 @@ A cold visitor understands the product, finds a valuable path within 30 seconds,
 
 | Check | Status | Evidence |
 | --- | --- | --- |
-| Lint | Pending | Not run yet |
-| Content validation | Pending | Not run yet |
-| Unit tests | Pending | Not run yet |
-| Production build | Pending | Not run yet |
+| Lint | Pass | `npm run lint` completed successfully on 2026-06-14 |
+| Content validation | Pass | `npm run validate-content` completed successfully on 2026-06-14 after escalated rerun for sandbox `tsx` IPC; 43 files, 0 errors, 0 warnings |
+| Unit tests | Pass | `npm run test` completed successfully on 2026-06-14; 31 files, 320 tests passed |
+| Production build | Pass | `npm run build` completed successfully on 2026-06-14 after copying ignored `.env.local` into the worktree and rerunning outside sandbox; 138 static pages generated |
 | Route smoke check | Pending | Not run yet |
 | Browser walkthrough | Pending | Not run yet |
 
@@ -53,7 +53,13 @@ Pending review.
 
 ### Technical Launch Confidence
 
-Pending review.
+Baseline checks passed.
+
+Notes:
+- The worktree needed the ignored local `.env.local` copied from the main checkout before `next build` could collect page data for cron routes that initialize Supabase.
+- `npm run validate-content` and the first `npm run build` attempt hit sandbox `tsx`/Turbopack IPC or process-binding restrictions. Escalated reruns produced the meaningful signal.
+- `npm run build` logs that `content-source` is missing during `sync-content`, but `prebuild` is configured as `npm run sync-content || true`, and the build completed from committed content.
+- Build warnings to monitor, not current blockers: Sentry `disableLogger` deprecation, Next.js `middleware` to `proxy` deprecation, Turbopack workspace-root warning in the local worktree, and Upstash Redis missing with in-memory fallback.
 
 ### Launch Packaging
 
