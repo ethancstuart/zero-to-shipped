@@ -4,7 +4,7 @@ import { LearningPath } from '@/components/content/learning-path'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Learn — Prototype Studio',
+  title: 'Learn',
   description: 'Guides, lessons, design patterns, and resources for building with AI.',
 }
 

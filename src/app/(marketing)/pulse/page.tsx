@@ -2,10 +2,12 @@ import { listContentByPillar } from '@/lib/content/loader'
 import { FilterableContentGrid } from '@/components/content/filterable-content-grid'
 import { LiveIndicator } from '@/components/pulse/live-indicator'
 import { createClient } from '@/lib/supabase/server'
+import { FALLBACK_QUERY_TIMEOUT_MS } from '@/lib/launch-fallbacks'
+import { withTimeout } from '@/lib/promise-timeout'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Pulse — Prototype Studio',
+  title: 'Pulse',
   description: "What's happening across AI coding tools.",
 }
 
@@ -14,14 +16,18 @@ export const revalidate = 900
 async function getLatestBriefTimestamp(): Promise<string | null> {
   try {
     const supabase = await createClient()
-    const { data } = await supabase
-      .from('content_index')
-      .select('published_at')
-      .eq('pillar', 'pulse')
-      .eq('status', 'published')
-      .order('published_at', { ascending: false })
-      .limit(1)
-      .single()
+    const { data } = await withTimeout(
+      supabase
+        .from('content_index')
+        .select('published_at')
+        .eq('pillar', 'pulse')
+        .eq('status', 'published')
+        .order('published_at', { ascending: false })
+        .limit(1)
+        .single(),
+      FALLBACK_QUERY_TIMEOUT_MS,
+      'pulse latest timestamp',
+    )
     return data?.published_at ?? null
   } catch {
     return null

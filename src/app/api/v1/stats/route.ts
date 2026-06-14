@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { apiResponse, apiError, applyApiRateLimit } from '@/lib/api/response'
+import { FALLBACK_QUERY_TIMEOUT_MS, fallbackStats } from '@/lib/launch-fallbacks'
 import { log } from '@/lib/logger'
+import { isTimeoutError, withTimeout } from '@/lib/promise-timeout'
 
 export async function GET(request: Request) {
   const startTime = Date.now()
@@ -25,7 +27,7 @@ export async function GET(request: Request) {
     const supabase = await createClient()
 
     const [toolsResult, contentResult, showcaseResult, releasesResult, costsResult] =
-      await Promise.all([
+      await withTimeout(Promise.all([
         supabase.from('tools').select('id', { count: 'exact', head: true }),
         supabase
           .from('content_index')
@@ -37,7 +39,7 @@ export async function GET(request: Request) {
           .eq('status', 'published'),
         supabase.from('tool_releases').select('id', { count: 'exact', head: true }),
         supabase.from('platform_costs').select('amount_cents'),
-      ])
+      ]), FALLBACK_QUERY_TIMEOUT_MS, route)
 
     if (toolsResult.error) {
       log('error', 'API request failed', {
@@ -96,6 +98,22 @@ export async function GET(request: Request) {
     })
     return response
   } catch (error) {
+    if (isTimeoutError(error)) {
+      log('error', 'API request degraded', {
+        requestId,
+        route,
+        method: 'GET',
+        status: 200,
+        duration_ms: Date.now() - startTime,
+        error: error.message,
+      })
+      return apiResponse(fallbackStats, {
+        remaining: undefined,
+        degraded: true,
+        source: 'fallback',
+      })
+    }
+
     log('error', 'API request failed', {
       requestId,
       route,

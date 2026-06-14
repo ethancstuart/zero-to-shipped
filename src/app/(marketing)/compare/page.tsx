@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import { FALLBACK_QUERY_TIMEOUT_MS, fallbackCapabilities, fallbackTools } from '@/lib/launch-fallbacks'
+import { withTimeout } from '@/lib/promise-timeout'
 import { ComparePlayground } from '@/components/tools/compare-playground'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Compare AI Coding Tools — Prototype Studio',
+  title: 'Compare AI Coding Tools',
   description: 'Side-by-side capability comparison of AI coding tools.',
 }
 
@@ -18,27 +20,66 @@ export default async function ComparePage({
   const { tools: toolsParam } = await searchParams
   const supabase = await createClient()
 
-  const { data: allTools } = await supabase
-    .from('tools')
-    .select('id, name, slug')
-    .order('name')
+  const toolsResult = await withTimeout(
+    supabase
+      .from('tools')
+      .select('id, name, slug')
+      .order('name'),
+    FALLBACK_QUERY_TIMEOUT_MS,
+    'compare tools list',
+  ).then(
+    (result) => ({ ...result, degraded: false }),
+    () => ({ data: fallbackTools, degraded: true }),
+  )
+
+  const allTools = toolsResult.data
 
   const selectedSlugs =
     toolsParam?.split(',').filter(Boolean) || allTools?.map((t) => t.slug) || []
 
-  const { data: selectedTools } = await supabase
-    .from('tools')
-    .select('id, name, slug, company_slug')
-    .in('slug', selectedSlugs)
-    .order('name')
+  const selectedToolsResult = toolsResult.degraded
+    ? {
+        data: fallbackTools.filter((tool) => selectedSlugs.includes(tool.slug)),
+        degraded: true,
+      }
+    : await withTimeout(
+        supabase
+          .from('tools')
+          .select('id, name, slug, company_slug')
+          .in('slug', selectedSlugs)
+          .order('name'),
+        FALLBACK_QUERY_TIMEOUT_MS,
+        'compare selected tools',
+      ).then(
+        (result) => ({ ...result, degraded: false }),
+        () => ({
+          data: fallbackTools.filter((tool) => selectedSlugs.includes(tool.slug)),
+          degraded: true,
+        }),
+      )
 
+  const selectedTools = selectedToolsResult.data
   const toolIds = selectedTools?.map((t) => t.id) || []
 
-  const { data: capabilities } = await supabase
-    .from('ecosystem_status')
-    .select('*')
-    .in('tool_id', toolIds)
-    .order('category')
+  const { data: capabilities } = selectedToolsResult.degraded
+    ? {
+        data: fallbackCapabilities.filter((capability) =>
+          toolIds.includes(capability.tool_id),
+        ),
+      }
+    : await withTimeout(
+        supabase
+          .from('ecosystem_status')
+          .select('*')
+          .in('tool_id', toolIds)
+          .order('category'),
+        FALLBACK_QUERY_TIMEOUT_MS,
+        'compare capabilities',
+      ).catch(() => ({
+        data: fallbackCapabilities.filter((capability) =>
+          toolIds.includes(capability.tool_id),
+        ),
+      }))
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">

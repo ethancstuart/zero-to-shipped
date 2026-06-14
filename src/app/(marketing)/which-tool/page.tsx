@@ -4,7 +4,7 @@ import { Wizard } from '@/components/decision-matrix/wizard'
 import { parseAnswersFromSearchParams } from '@/lib/decision-matrix'
 
 export const metadata: Metadata = {
-  title: 'Which AI coding tool? — Prototype Studio',
+  title: 'Which AI coding tool?',
   description:
     "Not sure which AI coding tool to use? Three questions, then I'll tell you what I'd reach for.",
   openGraph: {

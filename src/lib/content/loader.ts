@@ -78,7 +78,12 @@ async function walkDir(dir: string): Promise<string[]> {
   }
   for (const name of names) {
     const fullPath = path.join(dir, name)
-    const stat = await fs.stat(fullPath)
+    let stat
+    try {
+      stat = await fs.stat(fullPath)
+    } catch {
+      continue
+    }
     if (stat.isDirectory()) {
       results.push(...(await walkDir(fullPath)))
     } else if (name.endsWith('.mdx')) {

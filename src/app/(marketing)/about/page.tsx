@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About — Prototype Studio",
+  title: "About",
   description:
     "Prototype Studio is built by builders, for builders. A course for people who think in products and want to ship them.",
 };

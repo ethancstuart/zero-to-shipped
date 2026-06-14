@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { FALLBACK_QUERY_TIMEOUT_MS, fallbackTools } from '@/lib/launch-fallbacks'
+import { withTimeout } from '@/lib/promise-timeout'
 import { SectionDivider } from '@/components/shared/section-divider'
 import { MagneticButton } from '@/components/shared/magnetic-button'
 import { ShowcaseGrid } from './showcase-grid'
@@ -6,7 +8,7 @@ import type { Metadata } from 'next'
 import type { ShowcaseProject } from '@/types/showcase'
 
 export const metadata: Metadata = {
-  title: 'Showcase — Prototype Studio',
+  title: 'Showcase',
   description: 'See what people are building with AI coding tools.',
 }
 
@@ -55,19 +57,27 @@ export default async function ShowcasePage({
   const { tool } = await searchParams
   const supabase = await createClient()
 
-  const { data: projects } = await supabase
-    .from('showcase_projects')
-    .select(
-      `*, showcase_project_tools(tool_id, tools:tool_id(name, slug))`
-    )
-    .eq('status', 'published')
-    .order('created_at', { ascending: false })
-
-  // Get all tools for filter
-  const { data: tools } = await supabase
-    .from('tools')
-    .select('name, slug')
-    .order('name')
+  const [{ data: projects }, { data: tools }] = await Promise.all([
+    withTimeout(
+      supabase
+        .from('showcase_projects')
+        .select(
+          `*, showcase_project_tools(tool_id, tools:tool_id(name, slug))`
+        )
+        .eq('status', 'published')
+        .order('created_at', { ascending: false }),
+      FALLBACK_QUERY_TIMEOUT_MS,
+      'showcase projects',
+    ).catch(() => ({ data: [] })),
+    withTimeout(
+      supabase
+        .from('tools')
+        .select('name, slug')
+        .order('name'),
+      FALLBACK_QUERY_TIMEOUT_MS,
+      'showcase tools',
+    ).catch(() => ({ data: fallbackTools })),
+  ])
 
   // Filter by tool client-side
   const filtered = tool
