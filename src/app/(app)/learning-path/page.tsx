@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Lock, CheckCircle2, Circle, ArrowRight } from "lucide-react";
+import { CheckCircle2, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MODULE_METADATA } from "@/lib/content/modules";
 import { cn } from "@/lib/utils";
@@ -24,30 +24,13 @@ export default async function LearningPathPage() {
   if (!user) redirect("/");
 
   const [profileRes, progressRes] = await Promise.all([
-    supabase.from("profiles").select("role_track, subscription_tier").eq("id", user.id).single(),
+    supabase.from("profiles").select("role_track").eq("id", user.id).single(),
     supabase.from("module_progress").select("module_number, status").eq("user_id", user.id),
   ]);
 
-  const profile = profileRes.data as Pick<Profile, "role_track" | "subscription_tier">;
+  const profile = profileRes.data as Pick<Profile, "role_track">;
   const progress = (progressRes.data ?? []) as ModuleProgress[];
   const progressMap = new Map(progress.map((p) => [p.module_number, p]));
-
-  if (profile.subscription_tier !== "premium") {
-    return (
-      <div className="mx-auto max-w-2xl py-20 text-center">
-        <Lock className="mx-auto mb-4 size-12 text-muted-foreground/30" />
-        <h1 className="mb-2 text-xl font-bold">Premium Feature</h1>
-        <p className="mb-6 text-muted-foreground">
-          Role-specific learning paths are available with Full Access.
-          Get a curated program designed for your role.
-        </p>
-        <Button render={<Link href="/pricing" />}>
-          Upgrade to Full Access
-          <ArrowRight className="ml-1 size-4" />
-        </Button>
-      </div>
-    );
-  }
 
   const roleTrack = profile.role_track as RoleTrack | null;
 

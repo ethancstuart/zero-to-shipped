@@ -285,17 +285,14 @@ export default function AgentsPage() {
           </h2>
           <p className="mb-6 text-muted-foreground">
             16 hands-on modules. From first terminal command to deployed
-            product. Gamified progress, certificates, and a founding member
-            community.
+            product. Gamified progress, certificates, and a public launch
+            curriculum that is free to explore.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button render={<Link href="/pricing" />} size="lg">
-              Get Full Access — $199
+            <Button render={<Link href="/learn/setup-and-first-build" />} size="lg">
+              Start Building Free
               <ArrowRight className="ml-2 size-4" />
             </Button>
-            <p className="w-full text-sm font-medium text-green-400">
-              Founding member price: $99 (limited spots)
-            </p>
           </div>
         </div>
 

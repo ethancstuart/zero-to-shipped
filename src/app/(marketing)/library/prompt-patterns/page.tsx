@@ -4,11 +4,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Prompt Patterns Cheat Sheet — Builder's Library — Prototype Studio",
+  title: "Prompt Patterns Cheat Sheet — Builder's Library",
   description:
     "5 core patterns that separate good AI output from great — Role Assignment, Plan Before Build, Step-by-Step, The Improve Pattern, and Anti-Obvious Brainstorm — plus power phrases and an evaluation framework.",
   openGraph: {
-    title: "Prompt Patterns Cheat Sheet — Prototype Studio",
+    title: "Prompt Patterns Cheat Sheet",
     description:
       "5 core prompt patterns, power phrases, and a 5-question evaluation framework for non-engineers building with AI.",
     url: `${siteConfig.url}/library/prompt-patterns`,

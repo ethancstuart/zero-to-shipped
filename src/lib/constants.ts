@@ -1,11 +1,17 @@
 // Public site URL. Resolution order:
 //   1. NEXT_PUBLIC_SITE_URL (explicit override — preferred for prod)
-//   2. VERCEL_URL (auto-set on Vercel preview/prod builds, https-prefixed)
-//   3. https://zerotoship.app (final fallback — current production hostname)
+//   2. https://zerotoship.app for production builds
+//   3. VERCEL_URL for preview builds, https-prefixed
+//   4. https://zerotoship.app as the final fallback
+const PROD_SITE_URL = 'https://zerotoship.app';
+
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
-  'https://zerotoship.app';
+  (process.env.VERCEL_ENV === 'production'
+    ? PROD_SITE_URL
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : PROD_SITE_URL);
 
 export const siteConfig = {
   name: 'Prototype Studio',

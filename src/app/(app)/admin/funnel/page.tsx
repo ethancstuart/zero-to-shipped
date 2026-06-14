@@ -56,18 +56,18 @@ const VARIANT_META: Record<
   { label: string; copy: string; color: string }
 > = {
   control: {
-    label: "Control — price-led",
-    copy: "Unlock Full Access — $99",
+    label: "Control — curriculum-led",
+    copy: "Start building free",
     color: "bg-slate-400",
   },
   outcome: {
     label: "Variant A — outcome",
-    copy: "Start building — $99",
+    copy: "Start building free",
     color: "bg-indigo-400",
   },
   social: {
     label: "Variant B — social proof",
-    copy: "Join the founding members — $99",
+    copy: "Start with the community",
     color: "bg-fuchsia-400",
   },
 };

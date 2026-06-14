@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Lock } from "lucide-react";
 import { LoginButton } from "@/components/layout/login-button";
 
@@ -32,20 +31,14 @@ export function ContentGate({ moduleTitle, gatedHtml }: ContentGateProps) {
           </h2>
           <p className="mb-1 text-sm text-muted-foreground">
             You just read the first 3 parts. Sign in to unlock the rest of this
-            module plus all 5 foundation modules — completely free.
+            module and keep your progress across the public curriculum.
           </p>
           <p className="mb-5 text-xs text-muted-foreground">
             No credit card required. Just a Google account.
           </p>
           <LoginButton source="preview_gate" />
           <p className="mt-4 text-xs text-muted-foreground">
-            Ready to go all in?{" "}
-            <Link
-              href="/pricing"
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Get all 16 modules — $99
-            </Link>
+            Everything published is free during the public launch.
           </p>
         </div>
       </div>

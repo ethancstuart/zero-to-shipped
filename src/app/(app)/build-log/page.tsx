@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Lock, ArrowRight, CheckCircle2, FileText } from "lucide-react";
+import { CheckCircle2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MODULE_METADATA } from "@/lib/content/modules";
 import { BuildLogPDF } from "@/components/build-log/build-log-pdf";
@@ -17,7 +17,7 @@ export default async function BuildLogPage() {
   if (!user) redirect("/");
 
   const [profileRes, progressRes] = await Promise.all([
-    supabase.from("profiles").select("subscription_tier, display_name, role_track, xp, level").eq("id", user.id).single(),
+    supabase.from("profiles").select("display_name, role_track, xp, level").eq("id", user.id).single(),
     supabase
       .from("module_progress")
       .select("module_number, completed_at")
@@ -28,23 +28,6 @@ export default async function BuildLogPage() {
 
   const profile = profileRes.data as Profile;
   const completedModules = (progressRes.data ?? []) as ModuleProgress[];
-
-  if (profile.subscription_tier !== "premium") {
-    return (
-      <div className="mx-auto max-w-2xl py-20 text-center">
-        <Lock className="mx-auto mb-4 size-12 text-muted-foreground/30" />
-        <h1 className="mb-2 text-xl font-bold">Premium Feature</h1>
-        <p className="mb-6 text-muted-foreground">
-          Your Build Log is an exportable portfolio of everything you&apos;ve built.
-          Upgrade to Full Access to unlock it.
-        </p>
-        <Button render={<Link href="/pricing" />}>
-          Upgrade to Full Access
-          <ArrowRight className="ml-1 size-4" />
-        </Button>
-      </div>
-    );
-  }
 
   const moduleDetails = completedModules.map((mp) => {
     const meta = MODULE_METADATA.find((m) => m.number === mp.module_number);

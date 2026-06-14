@@ -6,11 +6,11 @@ import { TemplateCard } from "@/components/library/TemplateCard";
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "CLAUDE.md Templates — Builder's Library — Prototype Studio",
+  title: "CLAUDE.md Templates — Builder's Library",
   description:
     "Ready-to-use CLAUDE.md project instruction files for Claude Code. Blank Canvas (free), Next.js + Supabase, Data Dashboard, and Automation Project templates.",
   openGraph: {
-    title: "CLAUDE.md Templates — Prototype Studio",
+    title: "CLAUDE.md Templates",
     description:
       "4 CLAUDE.md templates for different project types. Blank Canvas is free — the rest unlock with your email.",
     url: `${siteConfig.url}/library/claude-md-templates`,

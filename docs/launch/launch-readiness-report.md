@@ -6,8 +6,8 @@ Payments: Out of scope except stale blockers
 
 ## Executive Status
 
-Status: In progress
-Decision: Not ready until this report is complete
+Status: Soft-launch ready
+Decision: Public site is live; complete final launch-consistency fixes and production smoke before broad announcement.
 
 ## Launch Bar
 
@@ -26,6 +26,9 @@ A cold visitor understands the product, finds a valuable path within 30 seconds,
 | Route smoke check | Pass | `npx tsx scripts/launch-route-check.ts --base-url http://localhost:3000 --timeout-ms 12000` completed successfully on 2026-06-14; 26 routes passed, including company tools and core v1 compare/pulse/showcase routes |
 | Browser walkthrough | Pass | In-app browser checked `/`, `/tools`, `/compare`, `/system/observatory`, and `/showcase`; pages were non-blank, had expected H1s, no horizontal overflow, and no captured console errors |
 | Metadata title check | Pass | In-app browser checked `/`, `/tools`, `/compare`, `/pulse`, `/system/observatory`, `/showcase`, `/about`, `/learn`, `/build`, `/system`, `/which-tool`, and `/which-tool/advanced`; no double `Prototype Studio` suffixes remained |
+| Production deployment | Pass | `vercel inspect https://zerotoship.app` resolved to production deployment `dpl_6caNKV8gJvd6KEtbeYSq6jp2EnR5`, status `Ready`, on 2026-06-14 |
+| Production route smoke | Pass | `LAUNCH_BASE_URL=https://zerotoship.app LAUNCH_ROUTE_TIMEOUT_MS=15000 npx tsx scripts/launch-route-check.ts` passed 26 routes on 2026-06-14 |
+| Production health | Pass | `curl -s https://zerotoship.app/api/health` returned `healthy`; Supabase, content, and env checks were `up` on 2026-06-14 |
 
 ## Findings
 
@@ -36,6 +39,8 @@ A cold visitor understands the product, finds a valuable path within 30 seconds,
 | LR-003 | Low | Design And UX | Observatory SVG charts | React emitted repeated SVG `<title>` child warnings. | Fixed with template-string title nodes |
 | LR-004 | Medium | Product Narrative / SEO | Marketing metadata | Launch-critical browser tabs rendered double site names, for example `AI Coding Tools — Prototype Studio — Prototype Studio`, because page metadata repeated the root layout title suffix. | Fixed for core launch and marketing decision routes |
 | LR-005 | Medium | Technical Launch Confidence | Content loader tests | Full test suite could fail nondeterministically when concurrent content-loader tests deleted a draft fixture after `readdir` but before `stat`. | Fixed by making directory traversal skip entries that disappear mid-walk |
+| LR-006 | Medium | Product Narrative / SEO | Canonical URLs | Production `robots.txt` and `sitemap.xml` used generated Vercel deployment URLs because `VERCEL_URL` won over the public domain. | Fix in progress: production now prefers `NEXT_PUBLIC_SITE_URL`, then `https://zerotoship.app` |
+| LR-007 | Medium | Product Capability | Free-launch surfaces | Pricing promised everything is free while signed-in app surfaces and lifecycle emails still used old premium/full-access language. | Fix in progress: public launch branch removes paid gates and stale CTAs from launch-visible surfaces |
 
 ## Shipped Fixes
 
@@ -51,19 +56,19 @@ A cold visitor understands the product, finds a valuable path within 30 seconds,
 
 ### Product Narrative
 
-Pending review.
+Soft-launch narrative is clear: Prototype Studio helps PMs, BAs, project managers, and BI engineers build real products with AI. Final cleanup is focused on removing old paid-product language so the free launch promise stays trustworthy.
 
 ### Content Depth
 
-Pending review.
+Core public pillars are present: Learn, Build, Pulse, System, Tools, Compare, Showcase, and Ask. The broad launch plan should prioritize improving search/discovery after the first announcement rather than blocking on more content.
 
 ### Design And UX
 
-Pending review.
+Primary launch pages passed browser smoke. Remaining design work is polish, not a launch blocker.
 
 ### Product Capability
 
-Pending review.
+Launch capability is strong: tool intelligence, comparisons, Pulse, build walkthroughs, assistant, public APIs, and authenticated progress loops are all reachable. Free-launch consistency fixes remove stale upgrade gates from signed-in surfaces.
 
 ### Technical Launch Confidence
 
@@ -78,15 +83,18 @@ Notes:
 
 ### Launch Packaging
 
-Pending review.
+Launch copy exists. Final checklist is now tracked in `docs/launch/public-launch-checklist.md`.
 
 ## Manual Launch Tasks
 
 | Task | Owner | Status |
 | --- | --- | --- |
-| Re-authenticate GitHub CLI if hosted PR/CI checks are needed | Ethan | Open |
+| Set `NEXT_PUBLIC_SITE_URL=https://zerotoship.app` in Vercel production | Codex/Ethan | In progress |
+| Rerun production smoke after final deployment | Codex | Open |
+| Post selected LinkedIn launch copy | Ethan | Open |
+| Send warm-network launch email | Ethan | Open |
 
 ## Residual Risks
 
-- Supabase production connectivity should still be checked before announcing launch; the app now degrades quickly, but live dynamic data will remain stale/fallback while Supabase is unreachable.
-- Broader content/design review is still pending beyond the browser smoke surfaces documented above.
+- Broad announcement should wait until canonical URLs and free-launch consistency fixes are deployed and verified.
+- Build warnings to monitor after launch: Sentry `disableLogger` deprecation and Next.js `middleware` to `proxy` migration.

@@ -5,7 +5,7 @@ import path from 'path'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Transparency — Prototype Studio',
+  title: 'Transparency',
   description: 'Build costs, platform stats, and pipeline metrics. Full transparency.',
 }
 

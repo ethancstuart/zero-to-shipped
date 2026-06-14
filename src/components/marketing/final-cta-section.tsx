@@ -10,13 +10,14 @@ export function FinalCtaSection() {
         Ready to build something?
       </h2>
       <p className="mb-8 text-base text-[hsl(var(--fg-secondary))]">
-        Module 1 is free. No sign-up. You&apos;ll ship a working app in 40 minutes.
+        Everything published is free during the public launch. Start with a
+        working app and build from there.
       </p>
       <Link
         href="/learn/setup-and-first-build"
         className="inline-flex items-center gap-2 rounded-lg bg-[hsl(var(--accent-hsl))] px-7 py-3 text-sm font-bold text-white shadow-[var(--shadow-md)] transition-opacity hover:opacity-90"
       >
-        Try Module 1 free →
+        Start building free →
       </Link>
     </section>
   );

@@ -98,7 +98,7 @@ export const ROLE_LANDING_CONFIGS: Record<RoleLandingSlug, RoleLandingConfig> =
       heroHeadline: "Build it yourself. Ship it this week.",
       heroSubheadline:
         "The AI coding course built for Product Managers. 16 modules, one real capstone, zero engineering degree required — so you can prototype without a Jira ticket.",
-      heroCtaLabel: "Start with 5 free modules",
+      heroCtaLabel: "Start building for free",
       painPoints: [
         {
           title: "Your best ideas sit in a backlog",
@@ -212,7 +212,7 @@ export const ROLE_LANDING_CONFIGS: Record<RoleLandingSlug, RoleLandingConfig> =
       heroHeadline: "Automate the reports. Build the dashboard. Ship the tool.",
       heroSubheadline:
         "The AI coding course built for Project Managers. Stop living in spreadsheets — build the internal tools your team actually needs, in a weekend, with AI.",
-      heroCtaLabel: "Start with 5 free modules",
+      heroCtaLabel: "Start building for free",
       painPoints: [
         {
           title: "You live in a graveyard of spreadsheets",
@@ -320,7 +320,7 @@ export const ROLE_LANDING_CONFIGS: Record<RoleLandingSlug, RoleLandingConfig> =
       heroHeadline: "Stop handing off. Start shipping.",
       heroSubheadline:
         "The AI coding course built for Business Analysts. Turn your requirements into working prototypes, data tools, and process automations — without the engineering handoff.",
-      heroCtaLabel: "Start with 5 free modules",
+      heroCtaLabel: "Start building for free",
       painPoints: [
         {
           title: "You document the work. Someone else builds it.",
@@ -434,7 +434,7 @@ export const ROLE_LANDING_CONFIGS: Record<RoleLandingSlug, RoleLandingConfig> =
       heroHeadline: "Beyond dashboards. Build data products.",
       heroSubheadline:
         "The AI coding course built for BI Engineers. You already know SQL. Now ship full interactive data apps — not just Tableau screenshots — with AI doing the front-end heavy lifting.",
-      heroCtaLabel: "Start with 5 free modules",
+      heroCtaLabel: "Start building for free",
       painPoints: [
         {
           title: "Your dashboards are screenshots in Slack",

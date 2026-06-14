@@ -13,11 +13,11 @@ import {
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Builder's Library — Prototype Studio",
+  title: "Builder's Library",
   description:
     "Free Cursor and Claude Code prompts, guides, and templates for product managers, business analysts, and BI engineers. Build real software with AI tools — no engineering background required.",
   openGraph: {
-    title: "Builder's Library — Prototype Studio",
+    title: "Builder's Library",
     description:
       "Free resources to go from idea to working product — without an engineering background.",
     url: `${siteConfig.url}/library`,

@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const result = await getContentBySlug('pulse', slug, mdxComponents)
   if (!result) return { title: 'Not Found' }
   return {
-    title: `${result.frontmatter.title} — Prototype Studio`,
+    title: result.frontmatter.title,
     description: `${result.frontmatter.difficulty} · ${result.frontmatter.estimatedMinutes} min · ${(result.frontmatter.tools ?? []).join(', ')}`,
   }
 }

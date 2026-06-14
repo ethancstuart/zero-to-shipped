@@ -1,15 +1,15 @@
 /**
- * Paywall A/B test — 3-variant split on the in-module premium gate.
+ * Launch CTA copy test — 3-variant split for free public launch messaging.
  *
  * Variants:
- *  - control: price-led (current production copy, kept as baseline)
+ *  - control: curriculum-led
  *  - outcome: outcome-led ("Ship your first AI app this week")
- *  - social:  social-proof ("Join the founding members")
+ *  - social:  social-proof
  *
  * Assignment is deterministic per user.id so:
  *  - same user always sees the same variant (no flicker across sessions)
  *  - server-side render has no flash-of-unhashed-content
- *  - funnel backend can re-derive the variant for any paid user
+ *  - funnel backend can re-derive the variant for any user
  *
  * Hash: DJB2-style 32-bit, mod 3 for equal bucket distribution. Not cryptographic.
  */
@@ -36,15 +36,15 @@ interface PaywallVariantCopy {
 
 export const PAYWALL_VARIANT_COPY: Record<PaywallVariant, PaywallVariantCopy> = {
   control: {
-    hook: "One-time payment. Lifetime access. No subscription.",
-    ctaLabel: "Unlock Full Access — $99",
+    hook: "Everything published is free during the public launch.",
+    ctaLabel: "Start building free",
   },
   outcome: {
     hook: "Ship your first real AI-built app. 16 modules, one capstone.",
-    ctaLabel: "Start building — $99",
+    ctaLabel: "Start building free",
   },
   social: {
     hook: "Join PMs, BAs, and PjMs already shipping real work with AI.",
-    ctaLabel: "Join the founding members — $99",
+    ctaLabel: "Start with the community",
   },
 };

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .single()
   if (!data) return { title: 'Not Found' }
   return {
-    title: `${data.title} — The Arena — Prototype Studio`,
+    title: `${data.title} — The Arena`,
     description: data.description,
   }
 }

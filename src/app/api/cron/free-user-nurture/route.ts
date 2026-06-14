@@ -7,6 +7,8 @@ import { buildAuthMap } from "@/lib/supabase/list-all-users";
 import { batchSendEmails } from "@/lib/email/batch-send";
 import { emailWrapper, emailButton } from "@/lib/email/templates";
 
+const PUBLIC_SITE_URL = "https://zerotoship.app";
+
 const NURTURE_SCHEDULE: {
   day: number;
   subject: string;
@@ -19,7 +21,7 @@ const NURTURE_SCHEDULE: {
       <p>Hey ${name},</p>
       <p>You signed up for Prototype Studio a few days ago — nice move.</p>
       <p>If you haven't started yet, Module 1 takes about 3 hours and you'll have your first build by the end. Plus, completing checkpoints every day earns you streak bonuses.</p>
-      <p>${emailButton("Continue Learning", "https://prototypestudio.dev/dashboard")}</p>
+      <p>${emailButton("Continue Learning", `${PUBLIC_SITE_URL}/dashboard`)}</p>
     `,
   },
   {
@@ -28,8 +30,8 @@ const NURTURE_SCHEDULE: {
     body: (name) => `
       <p>Hey ${name},</p>
       <p>Builders on Prototype Studio are creating dashboards, internal tools, automated reports, and more — all without engineering backgrounds.</p>
-      <p>The premium modules (6–16) are where things get real: interactive tools, data products, automations, and your capstone project.</p>
-      <p>${emailButton("See What You'll Build", "https://prototypestudio.dev/pricing")}</p>
+      <p>The full public curriculum is open for launch: interactive tools, data products, automations, and your capstone project.</p>
+      <p>${emailButton("See What You'll Build", `${PUBLIC_SITE_URL}/build`)}</p>
     `,
   },
   {
@@ -37,9 +39,8 @@ const NURTURE_SCHEDULE: {
     subject: "You're making progress",
     body: (name, progressPct) => `
       <p>Hey ${name},</p>
-      <p>You're ${progressPct}% through the foundations. The first 5 modules give you the building blocks — the next 11 modules are where you ship real things.</p>
-      <p>Upgrade to Full Access to unlock your capstone project, earn your certificate, and get on the leaderboard.</p>
-      <p>${emailButton("Upgrade — $99", "https://prototypestudio.dev/pricing")}</p>
+      <p>You're ${progressPct}% through the foundations. Keep going: the rest of the public curriculum is open, including projects, automations, and the capstone.</p>
+      <p>${emailButton("Keep Building", `${PUBLIC_SITE_URL}/learn`)}</p>
     `,
   },
   {
@@ -48,8 +49,8 @@ const NURTURE_SCHEDULE: {
     body: (name) => `
       <p>Hey ${name},</p>
       <p>Just a friendly nudge — your Prototype Studio modules are still waiting for you.</p>
-      <p>At $99, Full Access is under most L&D approval thresholds. We'll send you a receipt you can expense.</p>
-      <p>${emailButton("Get Full Access", "https://prototypestudio.dev/pricing")}</p>
+      <p>Everything published is free during the public launch, so you can come back without a purchase decision hanging over the work.</p>
+      <p>${emailButton("Return to Prototype Studio", `${PUBLIC_SITE_URL}/dashboard`)}</p>
       <p style="color: #666; font-size: 14px;">This is the last email in this series. You can always come back when you're ready.</p>
     `,
   },
@@ -139,7 +140,7 @@ export async function GET(request: NextRequest) {
           to: auth.email,
           subject: email.subject,
           html: emailWrapper(email.body(name, progressPct), {
-            unsubscribeUrl: `https://prototypestudio.dev/api/unsubscribe?token=${generateUnsubscribeToken(user.id)}`,
+            unsubscribeUrl: `${PUBLIC_SITE_URL}/api/unsubscribe?token=${generateUnsubscribeToken(user.id)}`,
           }),
         });
 

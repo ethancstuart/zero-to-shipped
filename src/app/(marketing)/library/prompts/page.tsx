@@ -6,11 +6,11 @@ import { PromptLibraryClient } from "@/components/library/PromptLibraryClient";
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Prompt Library — Builder's Library — Prototype Studio",
+  title: "Prompt Library — Builder's Library",
   description:
     "40+ copy-paste Cursor and Claude Code prompts for product managers, business analysts, and BI engineers. PRDs, stakeholder updates, debugging, building apps, and shipping — organized by role.",
   openGraph: {
-    title: "Prompt Library — Prototype Studio",
+    title: "Prompt Library",
     description:
       "40+ copy-paste prompts for PMs, BAs, and non-engineers building with AI tools.",
     url: `${siteConfig.url}/library/prompts`,

@@ -4,11 +4,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "AI Workflow OS — Builder's Library — Prototype Studio",
+  title: "AI Workflow OS — Builder's Library",
   description:
     "How to structure your AI development world — CLAUDE.md, MCP servers, Cursor vs Claude Code, the build loop, and the top anti-patterns that break non-engineers.",
   openGraph: {
-    title: "AI Workflow OS — Prototype Studio",
+    title: "AI Workflow OS",
     description:
       "How to structure your AI development world. CLAUDE.md, MCP servers, the build loop — all in one guide.",
     url: `${siteConfig.url}/library/ai-workflow-os`,

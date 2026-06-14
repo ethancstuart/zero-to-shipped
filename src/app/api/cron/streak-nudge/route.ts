@@ -6,6 +6,8 @@ import { buildEmailMap } from "@/lib/supabase/list-all-users";
 import { batchSendEmails } from "@/lib/email/batch-send";
 import { emailWrapper, emailButton } from "@/lib/email/templates";
 
+const PUBLIC_SITE_URL = "https://zerotoship.app";
+
 export async function GET(request: NextRequest) {
   // Verify cron secret
   const authHeader = request.headers.get("authorization");
@@ -66,8 +68,8 @@ export async function GET(request: NextRequest) {
         `<p>Hey ${user.display_name?.split(" ")[0] ?? "there"},</p>
           <p>You've got a <strong>${user.current_streak}-day streak</strong> on Prototype Studio — don't let it slip!</p>
           <p>Even one checkpoint keeps the streak alive.</p>
-          <p>${emailButton("Continue Learning", "https://prototypestudio.dev/dashboard")}</p>`,
-        { unsubscribeUrl: `https://prototypestudio.dev/api/unsubscribe?token=${generateUnsubscribeToken(user.id)}` }
+          <p>${emailButton("Continue Learning", `${PUBLIC_SITE_URL}/dashboard`)}</p>`,
+        { unsubscribeUrl: `${PUBLIC_SITE_URL}/api/unsubscribe?token=${generateUnsubscribeToken(user.id)}` }
       ),
     }));
 

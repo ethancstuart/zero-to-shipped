@@ -4,11 +4,11 @@ import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Builder's Tool Stack — Builder's Library — Prototype Studio",
+  title: "Builder's Tool Stack — Builder's Library",
   description:
     "Every tool a modern non-engineer builder needs — Cursor, Claude Code, GitHub, Vercel, Supabase, Resend — with free tier notes and what each one actually does.",
   openGraph: {
-    title: "Builder's Tool Stack — Prototype Studio",
+    title: "Builder's Tool Stack",
     description:
       "The modern builder stack — Cursor, Claude Code, GitHub, Vercel, Supabase, Resend. Free tier notes and honest explanations.",
     url: `${siteConfig.url}/library/builder-tools`,

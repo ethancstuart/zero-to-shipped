@@ -5,6 +5,8 @@ import { Resend } from 'resend'
 import { emailWrapper, emailButton } from '@/lib/email/templates'
 import { generateEmailUnsubscribeToken } from '@/lib/email/tokens'
 
+const PUBLIC_SITE_URL = 'https://zerotoship.app'
+
 export async function POST(req: NextRequest) {
   const body = await req.json() as { email?: string; source?: string }
   const email = (body.email ?? '').trim().toLowerCase()
@@ -37,7 +39,7 @@ export async function POST(req: NextRequest) {
 
   const resend = new Resend(process.env.RESEND_API_KEY)
   const unsubToken = generateEmailUnsubscribeToken(email)
-  const unsubUrl = `https://prototypestudio.dev/api/unsubscribe?token=${unsubToken}&type=library`
+  const unsubUrl = `${PUBLIC_SITE_URL}/api/unsubscribe?token=${unsubToken}&type=library`
 
   try {
     await resend.emails.send({
@@ -59,10 +61,10 @@ export async function POST(req: NextRequest) {
         </ul>
 
         <p style="text-align: center; margin: 28px 0;">
-          ${emailButton("Go to the Library", "https://prototypestudio.dev/library", { large: true })}
+          ${emailButton("Go to the Library", `${PUBLIC_SITE_URL}/library`, { large: true })}
         </p>
 
-        <p>If you want to go further and actually build something — <a href="https://prototypestudio.dev/preview/module-1" style="color: #6366f1;">Module 1 is free</a>. No sign-up. Takes about an hour.</p>`,
+        <p>If you want to go further and actually build something — <a href="${PUBLIC_SITE_URL}/learn/setup-and-first-build" style="color: #6366f1;">start with Module 1</a>. No sign-up. Takes about an hour.</p>`,
         {
           unsubscribeUrl: unsubUrl,
           footerNote: "You're receiving this because you unlocked the Builder's Library.",

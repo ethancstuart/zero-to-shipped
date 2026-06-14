@@ -4,11 +4,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Debugging with AI — Builder's Library — Prototype Studio",
+  title: "Debugging with AI — Builder's Library",
   description:
     "The 5-step loop for when the AI breaks your code. How to read error messages, isolate the problem, and get back on track — without an engineering background.",
   openGraph: {
-    title: "Debugging with AI — Prototype Studio",
+    title: "Debugging with AI",
     description:
       "The 5-step debugging loop for non-engineers. How to read errors, isolate the problem, and get back on track fast.",
     url: `${siteConfig.url}/library/debugging`,

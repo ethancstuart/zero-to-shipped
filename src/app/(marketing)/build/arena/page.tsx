@@ -6,7 +6,7 @@ import { Pill } from '@/components/shared/pill'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'The Arena — Prototype Studio',
+  title: 'The Arena',
   description:
     'Side-by-side AI tool comparisons. Same task, different tools, real results.',
 }

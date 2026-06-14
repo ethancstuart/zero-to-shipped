@@ -65,9 +65,12 @@ describe("PAYWALL_VARIANT_COPY", () => {
     }
   });
 
-  it("CTA labels all reference the $99 price so the anchor stays visible", () => {
+  it("CTA labels align to the free public launch", () => {
     for (const variant of PAYWALL_VARIANTS) {
-      expect(PAYWALL_VARIANT_COPY[variant].ctaLabel).toContain("$99");
+      expect(PAYWALL_VARIANT_COPY[variant].ctaLabel).not.toContain("$99");
+      expect(PAYWALL_VARIANT_COPY[variant].ctaLabel.toLowerCase()).toMatch(
+        /start/
+      );
     }
   });
 });

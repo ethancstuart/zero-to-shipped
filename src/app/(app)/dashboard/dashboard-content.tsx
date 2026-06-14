@@ -13,7 +13,6 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { getXPProgress, getBadgeBySlug } from "@/lib/gamification/constants";
 import { ActivityFeed } from "@/components/dashboard/activity-feed";
 import { StreakCalendar } from "@/components/dashboard/streak-calendar";
@@ -106,22 +105,6 @@ export async function DashboardContent({ userId }: { userId: string }) {
           </div>
         )}
       </div>
-
-      {/* Upgrade CTA for free users */}
-      {profile.subscription_tier !== "premium" && (
-        <div className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-medium">Unlock the full curriculum</p>
-            <p className="text-sm text-muted-foreground">
-              Get access to all lessons, capstone templates, and certificates.
-            </p>
-          </div>
-          <Button className="w-full shrink-0 sm:w-auto" render={<Link href="/pricing" />}>
-            Upgrade
-            <ArrowRight className="ml-1 size-4" />
-          </Button>
-        </div>
-      )}
 
       {/* Share & Earn */}
       {profile.referral_code && (

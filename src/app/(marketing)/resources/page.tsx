@@ -169,9 +169,10 @@ export default function ResourcesPage() {
           <h2 className="mb-2 text-xl font-bold">Want the full curriculum?</h2>
           <p className="mb-6 text-muted-foreground">
             16 hands-on modules, gamified progress, and a certificate of completion.
+            Everything published is free during the public launch.
           </p>
-          <Button render={<Link href="/pricing" />} size="lg">
-            See Pricing
+          <Button render={<Link href="/learn" />} size="lg">
+            Start Learning
             <ArrowRight className="ml-2 size-4" />
           </Button>
         </div>

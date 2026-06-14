@@ -4,11 +4,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Dev Environment Setup — Builder's Library — Prototype Studio",
+  title: "Dev Environment Setup — Builder's Library",
   description:
     "Step-by-step guide to set up your full development environment on Mac or Windows. Homebrew, Node.js, Git, Cursor, Claude Code, GitHub CLI, Vercel CLI.",
   openGraph: {
-    title: "Dev Environment Setup — Prototype Studio",
+    title: "Dev Environment Setup",
     description:
       "Mac and Windows setup guide for non-engineers. From zero to a working dev environment in 45 minutes.",
     url: `${siteConfig.url}/library/dev-environment`,

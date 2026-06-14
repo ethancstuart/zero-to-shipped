@@ -299,8 +299,8 @@ Add to the sidebar navigation if it's a new page.`}</code></pre>
             16 modules, hands-on projects, and a certificate.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button render={<Link href="/pricing" />} size="lg">
-              See Pricing
+            <Button render={<Link href="/learn/setup-and-first-build" />} size="lg">
+              Start Building Free
               <ArrowRight className="ml-2 size-4" />
             </Button>
             <Button render={<Link href="/guides/git-101" />} variant="outline" size="lg">

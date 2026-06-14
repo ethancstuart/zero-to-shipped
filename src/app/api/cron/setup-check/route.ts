@@ -7,6 +7,8 @@ import { buildEmailMap } from "@/lib/supabase/list-all-users";
 import { batchSendEmails } from "@/lib/email/batch-send";
 import { emailWrapper, emailButton, emailLink } from "@/lib/email/templates";
 
+const PUBLIC_SITE_URL = "https://zerotoship.app";
+
 export async function GET(request: NextRequest) {
   // Verify cron secret
   const authHeader = request.headers.get("authorization");
@@ -85,7 +87,7 @@ export async function GET(request: NextRequest) {
       .filter((user) => emailMap.has(user.id))
       .map((user) => {
         const firstName = user.display_name?.split(" ")[0] ?? "there";
-        const unsubscribeUrl = `https://prototypestudio.dev/api/unsubscribe?token=${generateUnsubscribeToken(user.id)}`;
+        const unsubscribeUrl = `${PUBLIC_SITE_URL}/api/unsubscribe?token=${generateUnsubscribeToken(user.id)}`;
 
         return {
           from: "Prototype Studio <hello@prototypestudio.dev>",
@@ -102,7 +104,7 @@ export async function GET(request: NextRequest) {
               <li><strong>Not sure which AI tool to pick</strong> — start with ${emailLink("Claude Code", "https://docs.anthropic.com/en/docs/claude-code/overview")}. It's free and it's what the course is built around.</li>
             </ol>
             <p>If everything's working, dive into Module 1:</p>
-            <p>${emailButton("Start Module 1", "https://prototypestudio.dev/modules/01-setup-and-first-build")}</p>
+            <p>${emailButton("Start Module 1", `${PUBLIC_SITE_URL}/learn/setup-and-first-build`)}</p>
             <p>You've got this.</p>`,
             { unsubscribeUrl }
           ),

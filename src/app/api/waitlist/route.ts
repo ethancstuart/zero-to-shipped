@@ -5,6 +5,8 @@ import { Resend } from "resend";
 import { emailWrapper, emailButton } from "@/lib/email/templates";
 import { generateEmailUnsubscribeToken } from "@/lib/email/tokens";
 
+const PUBLIC_SITE_URL = "https://zerotoship.app";
+
 export async function POST(req: NextRequest) {
   const body = (await req.json()) as { email?: string };
   const email = (body.email ?? "").trim().toLowerCase();
@@ -32,7 +34,7 @@ export async function POST(req: NextRequest) {
   if (process.env.RESEND_API_KEY) {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const unsubToken = generateEmailUnsubscribeToken(email);
-    const unsubUrl = `https://prototypestudio.dev/api/unsubscribe?token=${unsubToken}&type=email`;
+    const unsubUrl = `${PUBLIC_SITE_URL}/api/unsubscribe?token=${unsubToken}&type=email`;
 
     try {
       await resend.emails.send({
@@ -42,17 +44,17 @@ export async function POST(req: NextRequest) {
         html: emailWrapper(
           `<p>You&apos;re on the list.</p>
 
-          <p>Prototype Studio opens <strong>Monday, April 28</strong>. Founding member pricing is <strong>$99 one-time</strong> (standard: $199) — limited to 200 spots.</p>
+          <p>Prototype Studio is open now, and everything published is free during the public launch.</p>
 
           <p>You&apos;ll get one email when doors open. That&apos;s it.</p>
 
           <p>While you wait — the Builder&apos;s Library is free and available right now. 44 prompts, 4 CLAUDE.md templates, and 6 guides for building with AI. No account required.</p>
 
           <p style="text-align: center; margin: 28px 0;">
-            ${emailButton("Browse the Builder&apos;s Library", "https://prototypestudio.dev/library?utm_source=waitlist&utm_medium=email&utm_campaign=welcome", { large: true })}
+            ${emailButton("Browse the Builder&apos;s Library", `${PUBLIC_SITE_URL}/library?utm_source=waitlist&utm_medium=email&utm_campaign=welcome`, { large: true })}
           </p>
 
-          <p>Or jump straight in — <a href="https://prototypestudio.dev/preview/module-1?utm_source=waitlist&utm_medium=email&utm_campaign=welcome" style="color: #6366f1;">Module 1 is completely free</a>. No sign-up needed.</p>`,
+          <p>Or jump straight in — <a href="${PUBLIC_SITE_URL}/learn/setup-and-first-build?utm_source=waitlist&utm_medium=email&utm_campaign=welcome" style="color: #6366f1;">start Module 1 for free</a>. No sign-up needed.</p>`,
           {
             unsubscribeUrl: unsubUrl,
             footerNote: "You&apos;re receiving this because you joined the Prototype Studio waitlist.",

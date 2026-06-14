@@ -53,11 +53,11 @@ export default function AboutPage() {
 
       <div className="mt-12 flex flex-col gap-3 sm:flex-row">
         <Button render={<Link href="/learn/setup-and-first-build" />}>
-          Start building — Module 1 is free
+          Start building for free
           <ArrowRight className="ml-2 size-4" />
         </Button>
-        <Button variant="outline" render={<Link href="/pricing" />}>
-          See pricing
+        <Button variant="outline" render={<Link href="/build" />}>
+          Browse builds
         </Button>
       </div>
 

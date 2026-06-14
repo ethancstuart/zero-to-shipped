@@ -176,8 +176,8 @@ git push -u origin new-feature  # push the branch to GitHub`}</code></pre>
             Prototype Studio takes you from Git basics to shipping a live product — with AI
             doing the heavy lifting. 16 modules, hands-on projects, and a certificate.
           </p>
-          <Button render={<Link href="/pricing" />} size="lg">
-            See Pricing
+          <Button render={<Link href="/learn/setup-and-first-build" />} size="lg">
+            Start Building Free
             <ArrowRight className="ml-2 size-4" />
           </Button>
         </div>

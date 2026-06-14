@@ -124,12 +124,12 @@ export default async function RoleLandingPage({ params }: Props) {
             {config.heroCtaLabel}
             <ArrowRight className="ml-2 size-4" />
           </Button>
-          <Button size="lg" variant="outline" render={<Link href="/pricing" />}>
-            See Pricing
+          <Button size="lg" variant="outline" render={<Link href="/build" />}>
+            Browse Builds
           </Button>
         </div>
         <p className="mt-4 text-xs text-muted-foreground">
-          5 free modules. No credit card. Upgrade when you&apos;re ready.
+          All published lessons are free for the public launch. No credit card.
         </p>
       </section>
 
@@ -317,9 +317,9 @@ export default async function RoleLandingPage({ params }: Props) {
             </div>
           </div>
           <div className="text-center">
-            <div className="text-3xl font-bold text-foreground">$99</div>
+            <div className="text-3xl font-bold text-foreground">$0</div>
             <div className="mt-1 text-xs text-muted-foreground">
-              Founding price
+              Public launch price
             </div>
           </div>
         </div>
@@ -355,17 +355,16 @@ export default async function RoleLandingPage({ params }: Props) {
             Start free. Ship something real.
           </h2>
           <p className="mx-auto mb-6 max-w-xl text-muted-foreground">
-            5 free modules get you from zero to your first shipped web app. If
-            you like how it feels, unlock the rest for $99 one-time. No
-            subscription.
+            The published curriculum gets you from zero to your first shipped
+            web app, then into the workflows that make the habit repeatable.
           </p>
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button size="lg" render={<Link href="/" />}>
               {config.heroCtaLabel}
               <ArrowRight className="ml-2 size-4" />
             </Button>
-            <Button size="lg" variant="outline" render={<Link href="/pricing" />}>
-              See Pricing
+            <Button size="lg" variant="outline" render={<Link href="/build" />}>
+              Browse Builds
             </Button>
           </div>
         </div>

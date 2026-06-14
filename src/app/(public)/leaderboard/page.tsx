@@ -28,16 +28,16 @@ export default async function LeaderboardPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  let userProfile: Pick<Profile, "subscription_tier" | "xp"> | null = null;
+  let userProfile: Pick<Profile, "xp"> | null = null;
   let userRank: number | null = null;
 
   if (user) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("subscription_tier, xp")
+      .select("xp")
       .eq("id", user.id)
       .single();
-    userProfile = profile as Pick<Profile, "subscription_tier" | "xp"> | null;
+    userProfile = profile as Pick<Profile, "xp"> | null;
 
     if (userProfile) {
       const { count: higherCount } = await supabase
@@ -48,8 +48,6 @@ export default async function LeaderboardPage({
     }
   }
 
-  const isPremium = userProfile?.subscription_tier === "premium";
-
   // Fetch leaderboard
   let query = supabase
     .from("profiles")
@@ -57,11 +55,11 @@ export default async function LeaderboardPage({
     .eq("public_profile", true)
     .order("xp", { ascending: false });
 
-  if (isPremium && roleFilter && ["pm", "pjm", "ba", "bi"].includes(roleFilter)) {
+  if (roleFilter && ["pm", "pjm", "ba", "bi"].includes(roleFilter)) {
     query = query.eq("role_track", roleFilter);
   }
 
-  const limit = user ? (isPremium ? 50 : 25) : 25;
+  const limit = user ? 50 : 25;
   const { data: leaders } = await query.limit(limit);
   const leaderboard = (leaders ?? []) as Pick<
     Profile,
@@ -89,28 +87,25 @@ export default async function LeaderboardPage({
           )}
         </div>
 
-        {/* Role filter (premium only) */}
-        {isPremium && (
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={!roleFilter ? "default" : "outline"}
+            size="sm"
+            render={<Link href="/leaderboard" />}
+          >
+            All
+          </Button>
+          {(["pm", "pjm", "ba", "bi"] as RoleTrack[]).map((role) => (
             <Button
-              variant={!roleFilter ? "default" : "outline"}
+              key={role}
+              variant={roleFilter === role ? "default" : "outline"}
               size="sm"
-              render={<Link href="/leaderboard" />}
+              render={<Link href={`/leaderboard?role=${role}`} />}
             >
-              All
+              {ROLE_LABELS[role]}
             </Button>
-            {(["pm", "pjm", "ba", "bi"] as RoleTrack[]).map((role) => (
-              <Button
-                key={role}
-                variant={roleFilter === role ? "default" : "outline"}
-                size="sm"
-                render={<Link href={`/leaderboard?role=${role}`} />}
-              >
-                {ROLE_LABELS[role]}
-              </Button>
-            ))}
-          </div>
-        )}
+          ))}
+        </div>
 
         {/* Leaderboard list */}
         {leaderboard.length === 0 ? (
@@ -183,17 +178,6 @@ export default async function LeaderboardPage({
           </div>
         )}
 
-        {/* Upgrade prompt for free authenticated users */}
-        {user && !isPremium && (
-          <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-center">
-            <p className="mb-2 text-sm text-muted-foreground">
-              Upgrade to see the full leaderboard with role-specific filtering.
-            </p>
-            <Button size="sm" render={<Link href="/pricing" />}>
-              Upgrade to Full Access
-            </Button>
-          </div>
-        )}
       </div>
     </div>
   );

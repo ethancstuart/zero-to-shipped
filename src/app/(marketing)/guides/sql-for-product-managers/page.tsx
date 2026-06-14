@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "SQL for Product Managers and Business Analysts — Prototype Studio",
+  title: "SQL for Product Managers and Business Analysts",
   description:
     "The 4 SQL queries that cover 90% of what PMs and BAs actually need — retention, feature usage, cohort analysis, and funnel drop-off. No engineering background required.",
   openGraph: {

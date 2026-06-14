@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogImage = `/api/og?${ogParams.toString()}`
 
   return {
-    title: `${tool.name} — Prototype Studio`,
+    title: tool.name,
     description,
     openGraph: {
       title: `${tool.name} — Prototype Studio`,

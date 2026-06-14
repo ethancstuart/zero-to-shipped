@@ -6,6 +6,8 @@ import { Resend } from "resend";
 import { generateUnsubscribeToken } from "@/lib/email/tokens";
 import { emailWrapper, emailButton } from "@/lib/email/templates";
 
+const PUBLIC_SITE_URL = "https://zerotoship.app";
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
@@ -78,8 +80,8 @@ export async function GET(request: Request) {
                     <li><strong>Streaks & XP</strong> — stay consistent and climb the leaderboard</li>
                   </ul>
                   <p>Module 1 takes about 3 hours, and you'll have your first build by the end.</p>
-                  <p>${emailButton("Go to Dashboard", "https://prototypestudio.dev/dashboard")}</p>`,
-                { unsubscribeUrl: `https://prototypestudio.dev/api/unsubscribe?token=${unsubToken}` }
+                  <p>${emailButton("Go to Dashboard", `${PUBLIC_SITE_URL}/dashboard`)}</p>`,
+                { unsubscribeUrl: `${PUBLIC_SITE_URL}/api/unsubscribe?token=${unsubToken}` }
               ),
             });
 

@@ -5,6 +5,7 @@ import { Resend } from "resend";
 import { generateUnsubscribeToken } from "@/lib/email/tokens";
 import { emailWrapper, emailButton } from "@/lib/email/templates";
 
+const PUBLIC_SITE_URL = "https://zerotoship.app";
 const TOTAL_MODULES = 16;
 
 const MODULE_TITLES: Record<number, { slug: string; title: string }> = {
@@ -165,8 +166,8 @@ export async function GET(request: NextRequest) {
             <p style="margin: 0; font-weight: 600; color: #6366f1;">Module ${nextModule.number}: ${nextModule.title}</p>
           </div>
           <p>Most modules take 2-3 hours. Even 30 minutes of progress keeps momentum going.</p>
-          <p>${emailButton(`Continue Module ${nextModule.number}`, `https://prototypestudio.dev/modules/${nextModule.slug}?utm_source=reengagement&utm_medium=email&utm_campaign=premium-inactive`)}</p>`,
-        { unsubscribeUrl: `https://prototypestudio.dev/api/unsubscribe?token=${unsubToken}` }
+          <p>${emailButton(`Continue Module ${nextModule.number}`, `${PUBLIC_SITE_URL}/learn/${nextModule.slug.replace(/^\d+-/, "")}?utm_source=reengagement&utm_medium=email&utm_campaign=launch-reengagement`)}</p>`,
+        { unsubscribeUrl: `${PUBLIC_SITE_URL}/api/unsubscribe?token=${unsubToken}` }
       ),
     });
   }

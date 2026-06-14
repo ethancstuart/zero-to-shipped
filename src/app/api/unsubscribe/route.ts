@@ -14,7 +14,7 @@ const SUCCESS_HTML = (message: string) => `<!DOCTYPE html>
     <p style="font-size:20px;color:#3b82f6;letter-spacing:0.1em;margin-bottom:24px;">PROTOTYPE STUDIO</p>
     <h1 style="font-size:24px;margin-bottom:12px;">You&rsquo;ve been unsubscribed</h1>
     <p style="color:#a3a3a3;line-height:1.6;">${message}</p>
-    <a href="https://prototypestudio.dev" style="display:inline-block;margin-top:24px;background:#6366f1;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">Back to Prototype Studio</a>
+    <a href="https://zerotoship.app" style="display:inline-block;margin-top:24px;background:#6366f1;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">Back to Prototype Studio</a>
   </div>
 </body>
 </html>`;
