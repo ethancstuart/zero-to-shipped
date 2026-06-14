@@ -38,11 +38,18 @@ interface TreeModule {
   slug: string;
   title: string;
   prerequisites: number[];
+  /** Optional role relevance override per module — when present, the graph
+   * tints the outer ring by relevance for the active role. */
+  roleRelevance?: "core" | "recommended" | "optional";
 }
 
 interface SkillTreeGraphProps {
   modules: TreeModule[];
   statusMap: Record<number, ModuleStatus>;
+  /** Module numbers the user should take next, in display order.
+   * Rendered with a pulsing accent on the desktop graph and a "Next" pill
+   * on the mobile list. */
+  recommendedNext?: number[];
 }
 
 const TIER_ORDER = ["foundations", "intermediate", "advanced", "capstone"] as const;
@@ -76,9 +83,10 @@ function StatusIcon({ status }: { status: ModuleStatus }) {
   }
 }
 
-function MobileSkillTreeList({ modules, statusMap }: SkillTreeGraphProps) {
+function MobileSkillTreeList({ modules, statusMap, recommendedNext = [] }: SkillTreeGraphProps) {
   const getStatus = (num: number): ModuleStatus =>
     statusMap[num] ?? "locked";
+  const recommendedSet = new Set(recommendedNext);
 
   const grouped = TIER_ORDER.map((tier) => ({
     tier,
@@ -97,6 +105,7 @@ function MobileSkillTreeList({ modules, statusMap }: SkillTreeGraphProps) {
             {tierModules.map((mod) => {
               const status = getStatus(mod.number);
               const isClickable = status !== "locked";
+              const isRecommended = recommendedSet.has(mod.number);
 
               const content = (
                 <div
@@ -105,7 +114,8 @@ function MobileSkillTreeList({ modules, statusMap }: SkillTreeGraphProps) {
                     status === "completed" && "border-green-500/20 bg-green-500/5",
                     status === "in_progress" && "border-primary/30 bg-primary/5",
                     status === "available" && "border-border hover:border-primary/40 hover:bg-muted/50",
-                    status === "locked" && "border-border/50 bg-muted/30 opacity-60"
+                    status === "locked" && "border-border/50 bg-muted/30 opacity-60",
+                    isRecommended && "ring-2 ring-primary/40"
                   )}
                 >
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground">
@@ -119,6 +129,11 @@ function MobileSkillTreeList({ modules, statusMap }: SkillTreeGraphProps) {
                   >
                     {mod.title}
                   </span>
+                  {isRecommended && (
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                      Next
+                    </span>
+                  )}
                   <StatusIcon status={status} />
                 </div>
               );
@@ -150,9 +165,23 @@ function MobileSkillTreeList({ modules, statusMap }: SkillTreeGraphProps) {
   );
 }
 
-export function SkillTreeGraph({ modules, statusMap }: SkillTreeGraphProps) {
+const RELEVANCE_RING: Record<"core" | "recommended" | "optional", string> = {
+  core: "#f59e0b",
+  recommended: "#3b82f6",
+  optional: "#737373",
+};
+
+export function SkillTreeGraph({
+  modules,
+  statusMap,
+  recommendedNext = [],
+}: SkillTreeGraphProps) {
   const getStatus = (num: number): ModuleStatus =>
     statusMap[num] ?? "locked";
+  const recommendedSet = new Set(recommendedNext);
+  const relevanceByNumber = new Map(
+    modules.map((m) => [m.number, m.roleRelevance])
+  );
 
   const getNodeColors = (status: ModuleStatus) => {
     switch (status) {
@@ -191,7 +220,11 @@ export function SkillTreeGraph({ modules, statusMap }: SkillTreeGraphProps) {
     <>
     {/* Mobile: list view */}
     <div className="block lg:hidden">
-      <MobileSkillTreeList modules={modules} statusMap={statusMap} />
+      <MobileSkillTreeList
+        modules={modules}
+        statusMap={statusMap}
+        recommendedNext={recommendedNext}
+      />
     </div>
 
     {/* Desktop: SVG graph */}
@@ -245,6 +278,11 @@ export function SkillTreeGraph({ modules, statusMap }: SkillTreeGraphProps) {
           const status = getStatus(mod.number);
           const colors = getNodeColors(status);
           const isClickable = status !== "locked";
+          const isRecommended = recommendedSet.has(mod.number);
+          const relevance = relevanceByNumber.get(mod.number);
+          const relevanceColor = relevance ? RELEVANCE_RING[relevance] : null;
+
+          const ariaLabel = `Module ${mod.number}: ${mod.title} — ${status}${isRecommended ? " — recommended next" : ""}`;
 
           const node = (
             <motion.g
@@ -254,8 +292,43 @@ export function SkillTreeGraph({ modules, statusMap }: SkillTreeGraphProps) {
               transition={{ delay: mod.number * 0.05, type: "spring" }}
               className={isClickable ? "cursor-pointer" : ""}
               role="listitem"
-              aria-label={`Module ${mod.number}: ${mod.title} — ${status}`}
+              aria-label={ariaLabel}
             >
+              {isRecommended && (
+                <circle
+                  cx={pos.x}
+                  cy={pos.y}
+                  r={NODE_RADIUS + 6}
+                  fill="none"
+                  stroke="#3b82f6"
+                  strokeWidth={2}
+                  opacity={0.5}
+                >
+                  <animate
+                    attributeName="r"
+                    values={`${NODE_RADIUS + 4};${NODE_RADIUS + 10};${NODE_RADIUS + 4}`}
+                    dur="2.2s"
+                    repeatCount="indefinite"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values="0.55;0.15;0.55"
+                    dur="2.2s"
+                    repeatCount="indefinite"
+                  />
+                </circle>
+              )}
+              {relevanceColor && !isRecommended && (
+                <circle
+                  cx={pos.x}
+                  cy={pos.y}
+                  r={NODE_RADIUS + 3}
+                  fill="none"
+                  stroke={relevanceColor}
+                  strokeWidth={1.5}
+                  opacity={0.45}
+                />
+              )}
               <circle
                 cx={pos.x}
                 cy={pos.y}

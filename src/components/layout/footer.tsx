@@ -41,7 +41,7 @@ const columns = [
 export function Footer() {
   return (
     <footer className="border-t border-[hsl(var(--border-base))] py-20 px-6 lg:px-12">
-      <div className="max-w-[1300px] mx-auto flex flex-col gap-12 sm:flex-row sm:justify-between">
+      <div className="max-w-[1300px] mx-auto flex flex-col gap-12 lg:flex-row lg:justify-between">
         {/* Logo area */}
         <div>
           <p className="text-xs tracking-[1px] uppercase text-[hsl(var(--fg-muted))]">
@@ -52,8 +52,9 @@ export function Footer() {
           </p>
         </div>
 
-        {/* Link columns */}
-        <div className="flex gap-12 lg:gap-16">
+        {/* Link columns — wrap into a 2x2 grid on narrow screens so 4 columns
+            don't overflow the viewport. */}
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 sm:gap-10 lg:gap-16">
           {columns.map((col) => (
             <div key={col.heading}>
               <p className="text-[10px] tracking-[1.5px] uppercase text-[hsl(var(--fg-muted))] font-medium mb-4">
