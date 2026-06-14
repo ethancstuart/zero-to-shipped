@@ -57,9 +57,7 @@ export function ObservatoryTimeline({ title, subtitle, daily, variant }: Observa
                 rx={1.5}
                 className="fill-[hsl(var(--pillar-system))]"
               >
-                <title>
-                  {formatShortDate(bucket.date)}: ${(bucket.costCents / 100).toFixed(2)}
-                </title>
+                <title>{`${formatShortDate(bucket.date)}: $${(bucket.costCents / 100).toFixed(2)}`}</title>
               </rect>
             )
           }
@@ -77,9 +75,7 @@ export function ObservatoryTimeline({ title, subtitle, daily, variant }: Observa
                   rx={1.5}
                   className="fill-red-500/70"
                 >
-                  <title>
-                    {formatShortDate(bucket.date)}: {bucket.failed} failed
-                  </title>
+                  <title>{`${formatShortDate(bucket.date)}: ${bucket.failed} failed`}</title>
                 </rect>
               )}
               {completedH > 0 && (
@@ -91,9 +87,7 @@ export function ObservatoryTimeline({ title, subtitle, daily, variant }: Observa
                   rx={1.5}
                   className="fill-emerald-500/80"
                 >
-                  <title>
-                    {formatShortDate(bucket.date)}: {bucket.completed} completed
-                  </title>
+                  <title>{`${formatShortDate(bucket.date)}: ${bucket.completed} completed`}</title>
                 </rect>
               )}
               {total === 0 && (
