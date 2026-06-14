@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
+import { usePathname } from 'next/navigation'
 import { ChatMessage } from './chat-message'
+import { getStarterQuestions } from '@/lib/assistant/page-context'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -23,25 +25,26 @@ export function ChatWidget() {
   const [usage, setUsage] = useState<UsageInfo | null>(null)
   const [limitReached, setLimitReached] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const pathname = usePathname() ?? '/'
+  const starters = useMemo(() => getStarterQuestions(pathname), [pathname])
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!input.trim() || loading || limitReached) return
+  async function send(query: string) {
+    const trimmed = query.trim()
+    if (!trimmed || loading || limitReached) return
 
-    const query = input.trim()
     setInput('')
-    setMessages((prev) => [...prev, { role: 'user', content: query }])
+    setMessages((prev) => [...prev, { role: 'user', content: trimmed }])
     setLoading(true)
 
     try {
       const res = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query: trimmed, pathname }),
       })
 
       const data = await res.json()
@@ -83,6 +86,11 @@ export function ChatWidget() {
     }
   }
 
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    await send(input)
+  }
+
   if (!isOpen) {
     return (
       <button
@@ -121,8 +129,26 @@ export function ChatWidget() {
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {messages.length === 0 && (
-          <div className="text-center text-sm text-[hsl(var(--fg-faint))] mt-20">
-            Ask a question about AI coding tools, agents, or any content on the platform.
+          <div className="mt-10 flex flex-col items-center gap-4 text-center">
+            <p className="text-sm text-[hsl(var(--fg-faint))]">
+              Ask anything about AI coding tools, the course, or the platform — or try one of these:
+            </p>
+            <div className="flex flex-col gap-2 w-full">
+              {starters.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  onClick={() => send(s.query)}
+                  disabled={loading || limitReached}
+                  className="rounded-lg border border-[hsl(var(--border-base))] bg-[hsl(var(--bg-subtle))] px-3 py-2 text-left text-xs text-[hsl(var(--fg-secondary))] transition-colors hover:border-[hsl(var(--border-hover))] hover:text-[hsl(var(--fg))] disabled:opacity-50"
+                >
+                  <span className="font-mono-data text-[9px] tracking-wider uppercase text-[hsl(var(--fg-faint))]">
+                    Try
+                  </span>{' '}
+                  {s.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {messages.map((msg, i) => (
