@@ -3,7 +3,7 @@ import { FilterableContentGrid } from '@/components/content/filterable-content-g
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'System — Prototype Studio',
+  title: 'System',
   description: 'Set up AI agents as your operating system.',
 }
 

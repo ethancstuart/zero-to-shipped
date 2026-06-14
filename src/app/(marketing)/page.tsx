@@ -1,5 +1,7 @@
 import { listContentByPillar, listAllContent } from '@/lib/content/loader'
 import { createClient } from '@/lib/supabase/server'
+import { FALLBACK_QUERY_TIMEOUT_MS } from '@/lib/launch-fallbacks'
+import { withTimeout } from '@/lib/promise-timeout'
 import { HeroSection } from '@/components/hero/hero-section'
 import { FirstVisitBanner } from '@/components/homepage/first-visit-banner'
 import { StartHereRow } from '@/components/homepage/start-here-row'
@@ -15,7 +17,9 @@ import { ErrorBoundary } from '@/components/error-boundary'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Prototype Studio — Build Real Products with AI',
+  title: {
+    absolute: 'Prototype Studio — Build Real Products with AI',
+  },
   description:
     'The AI prototyping platform for PMs, analysts, and builders who want to ship. Watch sessions. Follow guides. Set up your own agent system.',
 }
@@ -34,9 +38,13 @@ async function getPillarCounts() {
     // Try to get tool count from Supabase
     let toolCount = 9
     try {
-      const { count } = await supabase
-        .from('tools')
-        .select('*', { count: 'exact', head: true })
+      const { count } = await withTimeout(
+        supabase
+          .from('tools')
+          .select('*', { count: 'exact', head: true }),
+        FALLBACK_QUERY_TIMEOUT_MS,
+        'homepage tool count',
+      )
       if (count !== null) toolCount = count
     } catch {
       // Fallback to default
@@ -57,9 +65,13 @@ async function getPlatformCost(): Promise<string> {
     let totalCents = 0
 
     // Prefer platform_costs (manual ledger). Fallback to pipeline_runs aggregate.
-    const { data: ledger } = await supabase
-      .from('platform_costs')
-      .select('amount_cents')
+    const { data: ledger } = await withTimeout(
+      supabase
+        .from('platform_costs')
+        .select('amount_cents'),
+      FALLBACK_QUERY_TIMEOUT_MS,
+      'homepage platform costs',
+    )
     if (ledger && ledger.length > 0) {
       totalCents = ledger.reduce(
         (sum, r) => sum + (r.amount_cents || 0),
@@ -68,9 +80,13 @@ async function getPlatformCost(): Promise<string> {
     }
 
     if (totalCents === 0) {
-      const { data: runs } = await supabase
-        .from('pipeline_runs')
-        .select('total_cost_cents')
+      const { data: runs } = await withTimeout(
+        supabase
+          .from('pipeline_runs')
+          .select('total_cost_cents'),
+        FALLBACK_QUERY_TIMEOUT_MS,
+        'homepage pipeline costs',
+      )
       if (runs && runs.length > 0) {
         totalCents = runs.reduce(
           (sum, r) => sum + (r.total_cost_cents || 0),
@@ -108,21 +124,29 @@ async function getSpotlight(): Promise<SpotlightItem | null> {
     if (type === 'tool') {
       // Prefer 'codex' as a default top recommendation; fall back to first tool
       const { data: tool } =
-        (await supabase
-          .from('tools')
-          .select('name, slug, description, current_version, company_slug, category')
-          .eq('slug', 'codex')
-          .maybeSingle()) ?? { data: null }
+        (await withTimeout(
+          supabase
+            .from('tools')
+            .select('name, slug, description, current_version, company_slug, category')
+            .eq('slug', 'codex')
+            .maybeSingle(),
+          FALLBACK_QUERY_TIMEOUT_MS,
+          'homepage spotlight tool',
+        )) ?? { data: null }
 
       const resolved =
         tool ??
         (
-          await supabase
+          await withTimeout(
+            supabase
             .from('tools')
             .select('name, slug, description, current_version, company_slug, category')
             .order('last_release_date', { ascending: false, nullsFirst: false })
             .limit(1)
-            .maybeSingle()
+            .maybeSingle(),
+            FALLBACK_QUERY_TIMEOUT_MS,
+            'homepage fallback spotlight tool',
+          )
         ).data
 
       if (!resolved) return null
@@ -139,26 +163,34 @@ async function getSpotlight(): Promise<SpotlightItem | null> {
     }
 
     const targetPillar = type === 'brief' ? 'pulse' : 'build'
-    const { data: featured } = await supabase
-      .from('content_index')
-      .select('slug, title, pillar, content_type, published_at')
-      .eq('pillar', targetPillar)
-      .eq('status', 'published')
-      .eq('is_featured', true)
-      .order('published_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
+    const { data: featured } = await withTimeout(
+      supabase
+        .from('content_index')
+        .select('slug, title, pillar, content_type, published_at')
+        .eq('pillar', targetPillar)
+        .eq('status', 'published')
+        .eq('is_featured', true)
+        .order('published_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      FALLBACK_QUERY_TIMEOUT_MS,
+      'homepage featured content spotlight',
+    )
 
     const { data: fallback } = featured
       ? { data: featured }
-      : await supabase
+      : await withTimeout(
+          supabase
           .from('content_index')
           .select('slug, title, pillar, content_type, published_at')
           .eq('pillar', targetPillar)
           .eq('status', 'published')
           .order('published_at', { ascending: false })
           .limit(1)
-          .maybeSingle()
+          .maybeSingle(),
+          FALLBACK_QUERY_TIMEOUT_MS,
+          'homepage fallback content spotlight',
+        )
 
     if (!fallback) return null
 
@@ -178,11 +210,15 @@ async function getSpotlight(): Promise<SpotlightItem | null> {
 async function getRecentReleases() {
   try {
     const supabase = await createClient()
-    const { data } = await supabase
-      .from('tool_releases')
-      .select('tool_id, version, tools(name)')
-      .order('released_at', { ascending: false })
-      .limit(6)
+    const { data } = await withTimeout(
+      supabase
+        .from('tool_releases')
+        .select('tool_id, version, tools(name)')
+        .order('released_at', { ascending: false })
+        .limit(6),
+      FALLBACK_QUERY_TIMEOUT_MS,
+      'homepage recent releases',
+    )
 
     if (!data || data.length === 0) return []
 

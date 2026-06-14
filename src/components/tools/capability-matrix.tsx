@@ -1,3 +1,5 @@
+import { Fragment } from 'react'
+
 interface Tool {
   id: string
   name: string
@@ -69,8 +71,8 @@ export function CapabilityMatrix({ tools, capabilities }: CapabilityMatrixProps)
         </thead>
         <tbody>
           {Object.entries(categories).map(([category, capNames]) => (
-            <>
-              <tr key={`cat-${category}`}>
+            <Fragment key={category}>
+              <tr>
                 <td
                   colSpan={tools.length + 1}
                   className="border-t border-[hsl(var(--border-base))] px-4 py-2 text-xs font-medium uppercase tracking-wider text-[hsl(var(--fg-faint))]"
@@ -106,7 +108,7 @@ export function CapabilityMatrix({ tools, capabilities }: CapabilityMatrixProps)
                   })}
                 </tr>
               ))}
-            </>
+            </Fragment>
           ))}
         </tbody>
       </table>

@@ -1,12 +1,14 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
+import { FALLBACK_QUERY_TIMEOUT_MS, fallbackTools } from '@/lib/launch-fallbacks'
+import { withTimeout } from '@/lib/promise-timeout'
 import { SectionDivider } from '@/components/shared/section-divider'
 import { StaggerGrid } from '@/components/motion/stagger-grid'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'AI Coding Tools — Prototype Studio',
+  title: 'AI Coding Tools',
   description: 'Track AI coding tools, grouped by parent company — releases, capabilities, and comparisons.',
 }
 
@@ -30,23 +32,37 @@ export default async function ToolsPage() {
   const supabase = await createClient()
 
   // Pull every tool with company metadata + a logo we can borrow for the company card.
-  const { data: tools } = await supabase
-    .from('tools')
-    .select('id, slug, name, company_slug, parent_company, logo_url')
-    .order('name')
+  const toolsResult = await withTimeout(
+    supabase
+      .from('tools')
+      .select('id, slug, name, company_slug, parent_company, logo_url')
+      .order('name'),
+    FALLBACK_QUERY_TIMEOUT_MS,
+    'tools page list',
+  ).then(
+    (result) => ({ ...result, degraded: false }),
+    () => ({ data: fallbackTools, degraded: true }),
+  )
 
-  const allTools = tools || []
+  const allTools = toolsResult.data || []
 
   // Aggregate recent release counts per company (last 90 days).
   // Use Postgres `NOW() - INTERVAL` via the .gte filter on a server-side computed
   // ISO timestamp; we compute it outside any pure-render context by invoking the
   // impure helper via a single deferred call. This pattern keeps the
   // `react-hooks/purity` lint rule happy in server components.
-  const ninetyDaysAgo = getNinetyDaysAgoIso()
-  const { data: releases } = await supabase
-    .from('tool_releases')
-    .select('tool_id')
-    .gte('release_date', ninetyDaysAgo)
+  const releases = toolsResult.degraded
+    ? []
+    : (
+        await withTimeout(
+          supabase
+            .from('tool_releases')
+            .select('tool_id')
+            .gte('release_date', getNinetyDaysAgoIso()),
+          FALLBACK_QUERY_TIMEOUT_MS,
+          'tools page releases',
+        ).catch(() => ({ data: [] }))
+      ).data
 
   const releasesByToolId = new Map<string, number>()
   for (const r of releases || []) {

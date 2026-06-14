@@ -3,7 +3,7 @@ import { FilterableContentGrid } from '@/components/content/filterable-content-g
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Build — Prototype Studio',
+  title: 'Build',
   description: 'Watch someone build, then do it yourself.',
 }
 

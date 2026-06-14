@@ -22,9 +22,10 @@ export async function GET() {
   };
 
   let status: "healthy" | "degraded" | "unhealthy";
-  if (supabase.status === "down" || env.status === "down") {
+  if (env.status === "down") {
     status = "unhealthy";
   } else if (
+    supabase.status === "down" ||
     content.status === "down" ||
     Object.values(circuits).some((s) => s !== "closed")
   ) {

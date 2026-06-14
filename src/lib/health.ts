@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { listContentByPillar } from "@/lib/content/loader";
+import { FALLBACK_QUERY_TIMEOUT_MS } from "@/lib/launch-fallbacks";
+import { withTimeout } from "@/lib/promise-timeout";
 
 type CheckResult = {
   status: "up" | "down";
@@ -33,7 +35,11 @@ export async function checkSupabase(): Promise<CheckResult> {
     const start = Date.now();
     try {
       const supabase = await createClient();
-      const { error } = await supabase.from("tools").select("id").limit(1);
+      const { error } = await withTimeout(
+        supabase.from("tools").select("id").limit(1),
+        FALLBACK_QUERY_TIMEOUT_MS,
+        "Supabase health check",
+      );
       if (error) throw error;
       return { status: "up", latency_ms: Date.now() - start };
     } catch (error) {

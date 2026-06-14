@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { FALLBACK_QUERY_TIMEOUT_MS } from '@/lib/launch-fallbacks'
+import { withTimeout } from '@/lib/promise-timeout'
 import { PipelineRunCard } from '@/components/observatory/pipeline-run-card'
 import { ObservatoryStats } from '@/components/observatory/observatory-stats'
 import { ObservatoryTimeline } from '@/components/observatory/observatory-timeline'
@@ -10,7 +12,7 @@ import {
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Agent Observatory — Prototype Studio',
+  title: 'Agent Observatory',
   description:
     'Watch real AI agents work in production. Live pipeline monitoring, spend, and quality.',
 }
@@ -28,7 +30,7 @@ export default async function ObservatoryPage() {
   const windowStart = windowStartIso()
 
   const [{ data: runs }, { data: windowRuns }, { data: recentSteps }] =
-    await Promise.all([
+    await withTimeout(Promise.all([
       supabase
         .from('pipeline_runs')
         .select('*, pipeline_steps (*)')
@@ -46,6 +48,10 @@ export default async function ObservatoryPage() {
         .not('output_summary', 'is', null)
         .order('completed_at', { ascending: false })
         .limit(5),
+    ]), FALLBACK_QUERY_TIMEOUT_MS, 'observatory dashboard').catch(() => [
+      { data: [] },
+      { data: [] },
+      { data: [] },
     ])
 
   const summary = aggregateObservatory(
