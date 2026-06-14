@@ -53,6 +53,17 @@ async function checkRoute(route: string): Promise<RouteResult> {
     });
 
     const ok = response.status >= 200 && response.status < 400;
+    if (route === "/api/health" && ok) {
+      const health = (await response.json()) as { status?: string };
+      const healthOk = health.status === "healthy";
+
+      return {
+        route,
+        status: response.status,
+        ok: healthOk,
+        message: healthOk ? "OK" : `Health status ${health.status ?? "unknown"}`,
+      };
+    }
 
     return {
       route,
@@ -105,3 +116,5 @@ main().catch((error) => {
   console.error(error);
   process.exit(1);
 });
+
+export {};
