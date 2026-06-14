@@ -44,6 +44,7 @@ next-env.d.ts
 # src/content/modules/
 content-source
 .superpowers/
+.worktrees/
 content/learn/lessons/test-lesson.mdx
 
 # Playwright
