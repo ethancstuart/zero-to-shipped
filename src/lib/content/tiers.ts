@@ -8,7 +8,8 @@ export function isFreeTier(moduleNumber: number): boolean {
   return moduleNumber >= 1 && moduleNumber <= 16;
 }
 
-export function isPremiumTier(): boolean {
+export function isPremiumTier(moduleNumber?: number): boolean {
+  void moduleNumber;
   return false;
 }
 
