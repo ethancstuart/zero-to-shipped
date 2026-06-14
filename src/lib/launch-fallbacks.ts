@@ -104,6 +104,28 @@ export const fallbackCapabilities = fallbackCapabilityRows.map(
   }),
 );
 
+export function fallbackCapabilitiesForTools(
+  tools: { id: string; slug: string }[],
+) {
+  const fallbackBySlug = new Map<string, string>(
+    fallbackTools.map((tool) => [tool.slug, tool.id]),
+  );
+  const selectedIdsByFallbackId = new Map(
+    tools
+      .flatMap((tool) => {
+        const fallbackId = fallbackBySlug.get(tool.slug);
+        return fallbackId ? [[fallbackId, tool.id] as const] : [];
+      }),
+  );
+
+  return fallbackCapabilities
+    .filter((capability) => selectedIdsByFallbackId.has(capability.tool_id))
+    .map((capability) => ({
+      ...capability,
+      tool_id: selectedIdsByFallbackId.get(capability.tool_id)!,
+    }));
+}
+
 export const fallbackStats = {
   toolsTracked: fallbackTools.length,
   contentPieces: 43,
@@ -111,3 +133,46 @@ export const fallbackStats = {
   totalReleases: 0,
   totalCostCents: 0,
 };
+
+export const fallbackShowcaseProjects = [
+  {
+    title: "Meridian Intelligence",
+    description: "Non-QM lending intelligence platform with 34 features.",
+    url: null,
+    screenshot_url: null,
+    github_url: null,
+    build_time_minutes: 4 * 7 * 24 * 60,
+    builder_experience: "intermediate",
+    created_at: "2026-06-01T00:00:00.000Z",
+  },
+  {
+    title: "RidgeCap Capital",
+    description: "CRE investment platform with deal flow and analytics.",
+    url: null,
+    screenshot_url: null,
+    github_url: null,
+    build_time_minutes: 3 * 7 * 24 * 60,
+    builder_experience: "intermediate",
+    created_at: "2026-06-02T00:00:00.000Z",
+  },
+  {
+    title: "NexusWatch",
+    description: "Geopolitical intelligence with 45+ data layers and AI analysis.",
+    url: null,
+    screenshot_url: null,
+    github_url: null,
+    build_time_minutes: 6 * 7 * 24 * 60,
+    builder_experience: "advanced",
+    created_at: "2026-06-03T00:00:00.000Z",
+  },
+  {
+    title: "LongTable",
+    description: "AI-powered travel planning with booking and cost optimization.",
+    url: null,
+    screenshot_url: null,
+    github_url: null,
+    build_time_minutes: 2 * 7 * 24 * 60,
+    builder_experience: "beginner",
+    created_at: "2026-06-04T00:00:00.000Z",
+  },
+] as const;

@@ -2,6 +2,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { FALLBACK_QUERY_TIMEOUT_MS, fallbackTools } from '@/lib/launch-fallbacks'
+import { withTimeout } from '@/lib/promise-timeout'
 import { SectionDivider } from '@/components/shared/section-divider'
 import { StaggerGrid } from '@/components/motion/stagger-grid'
 import { Pill } from '@/components/shared/pill'
@@ -16,16 +18,22 @@ export const revalidate = 3600
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { company } = await params
   const supabase = await createClient()
-  const { data: tool } = await supabase
-    .from('tools')
-    .select('parent_company')
-    .eq('company_slug', company)
-    .limit(1)
-    .maybeSingle()
+  const { data: tool } = await withTimeout(
+    supabase
+      .from('tools')
+      .select('parent_company')
+      .eq('company_slug', company)
+      .limit(1)
+      .maybeSingle(),
+    FALLBACK_QUERY_TIMEOUT_MS,
+    'company tools metadata',
+  ).catch(() => ({
+    data: fallbackTools.find((fallbackTool) => fallbackTool.company_slug === company) ?? null,
+  }))
 
   const companyName = tool?.parent_company || company
   return {
-    title: `${companyName} — AI Coding Tools — Prototype Studio`,
+    title: `${companyName} — AI Coding Tools`,
     description: `Track ${companyName}'s AI coding tools — releases, capabilities, and comparisons.`,
   }
 }
@@ -34,13 +42,19 @@ export default async function CompanyToolsPage({ params }: Props) {
   const { company } = await params
   const supabase = await createClient()
 
-  const { data: tools } = await supabase
-    .from('tools')
-    .select(
-      'id, slug, name, category, description, current_version, logo_url, parent_company, company_slug'
-    )
-    .eq('company_slug', company)
-    .order('name')
+  const { data: tools } = await withTimeout(
+    supabase
+      .from('tools')
+      .select(
+        'id, slug, name, category, description, current_version, logo_url, parent_company, company_slug'
+      )
+      .eq('company_slug', company)
+      .order('name'),
+    FALLBACK_QUERY_TIMEOUT_MS,
+    'company tools list',
+  ).catch(() => ({
+    data: fallbackTools.filter((fallbackTool) => fallbackTool.company_slug === company),
+  }))
 
   if (!tools || tools.length === 0) notFound()
 

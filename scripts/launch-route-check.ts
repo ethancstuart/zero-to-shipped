@@ -5,6 +5,7 @@ const routes = [
   "/",
   "/about",
   "/tools",
+  "/tools/anthropic",
   "/which-tool",
   "/which-tool/advanced",
   "/compare",
@@ -23,6 +24,9 @@ const routes = [
   "/resources",
   "/api/health",
   "/api/v1/tools",
+  "/api/v1/compare?tools=codex,cursor",
+  "/api/v1/pulse",
+  "/api/v1/showcase",
   "/api/v1/stats",
 ] as const;
 

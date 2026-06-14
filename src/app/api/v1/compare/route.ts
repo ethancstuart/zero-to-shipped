@@ -1,12 +1,19 @@
 import { createClient } from '@/lib/supabase/server'
 import { apiResponse, apiError, applyApiRateLimit } from '@/lib/api/response'
+import {
+  FALLBACK_QUERY_TIMEOUT_MS,
+  fallbackCapabilitiesForTools,
+  fallbackTools,
+} from '@/lib/launch-fallbacks'
 import { log } from '@/lib/logger'
+import { isTimeoutError, withTimeout } from '@/lib/promise-timeout'
 
 export async function GET(request: Request) {
   const startTime = Date.now()
   const requestId =
     request.headers.get('x-request-id') || crypto.randomUUID()
   const route = '/api/v1/compare'
+  let slugs: string[] = []
 
   try {
     const rl = await applyApiRateLimit(request)
@@ -35,7 +42,7 @@ export async function GET(request: Request) {
       return apiError('Missing required query param: tools', 400)
     }
 
-    const slugs = toolsParam
+    slugs = toolsParam
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
@@ -63,13 +70,17 @@ export async function GET(request: Request) {
 
     const supabase = await createClient()
 
-    const { data, error } = await supabase
-      .from('ecosystem_status')
-      .select(`
-        *,
-        tools!inner(name, slug, category, current_version, description, website)
-      `)
-      .in('tools.slug', slugs)
+    const { data, error } = await withTimeout(
+      supabase
+        .from('ecosystem_status')
+        .select(`
+          *,
+          tools!inner(name, slug, category, current_version, description, website)
+        `)
+        .in('tools.slug', slugs),
+      FALLBACK_QUERY_TIMEOUT_MS,
+      route,
+    )
 
     if (error) {
       log('error', 'API request failed', {
@@ -93,6 +104,41 @@ export async function GET(request: Request) {
     })
     return response
   } catch (error) {
+    if (isTimeoutError(error)) {
+      const selectedTools = fallbackTools.filter((tool) => slugs.includes(tool.slug))
+      const data = fallbackCapabilitiesForTools(selectedTools).map((capability) => {
+        const tool = selectedTools.find((selectedTool) => selectedTool.id === capability.tool_id)
+        return {
+          ...capability,
+          tools: tool
+            ? {
+                name: tool.name,
+                slug: tool.slug,
+                category: tool.category,
+                current_version: tool.current_version,
+                description: tool.description,
+                website: tool.website,
+              }
+            : null,
+        }
+      })
+
+      log('error', 'API request degraded', {
+        requestId,
+        route,
+        method: 'GET',
+        status: 200,
+        duration_ms: Date.now() - startTime,
+        error: error.message,
+      })
+      return apiResponse(data, {
+        count: data.length,
+        remaining: undefined,
+        degraded: true,
+        source: 'fallback',
+      })
+    }
+
     log('error', 'API request failed', {
       requestId,
       route,

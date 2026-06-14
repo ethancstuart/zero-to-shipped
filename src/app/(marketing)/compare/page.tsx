@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { FALLBACK_QUERY_TIMEOUT_MS, fallbackCapabilities, fallbackTools } from '@/lib/launch-fallbacks'
+import { FALLBACK_QUERY_TIMEOUT_MS, fallbackCapabilitiesForTools, fallbackTools } from '@/lib/launch-fallbacks'
 import { withTimeout } from '@/lib/promise-timeout'
 import { ComparePlayground } from '@/components/tools/compare-playground'
 import type { Metadata } from 'next'
@@ -63,9 +63,7 @@ export default async function ComparePage({
 
   const { data: capabilities } = selectedToolsResult.degraded
     ? {
-        data: fallbackCapabilities.filter((capability) =>
-          toolIds.includes(capability.tool_id),
-        ),
+        data: fallbackCapabilitiesForTools(selectedTools ?? []),
       }
     : await withTimeout(
         supabase
@@ -76,9 +74,7 @@ export default async function ComparePage({
         FALLBACK_QUERY_TIMEOUT_MS,
         'compare capabilities',
       ).catch(() => ({
-        data: fallbackCapabilities.filter((capability) =>
-          toolIds.includes(capability.tool_id),
-        ),
+        data: fallbackCapabilitiesForTools(selectedTools ?? []),
       }))
 
   return (

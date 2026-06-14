@@ -81,8 +81,16 @@ async function walkDir(dir: string): Promise<string[]> {
     let stat
     try {
       stat = await fs.stat(fullPath)
-    } catch {
-      continue
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'ENOENT'
+      ) {
+        continue
+      }
+      throw error
     }
     if (stat.isDirectory()) {
       results.push(...(await walkDir(fullPath)))
@@ -173,12 +181,26 @@ export async function listContentByPillar(
   const pillarDir = path.join(CONTENT_DIR, pillar)
   const files = await walkDir(pillarDir)
 
-  const items: ContentListItem[] = await Promise.all(
+  const items = (
+    await Promise.all(
     files.map(async (filePath) => {
-      const frontmatter = await getContentFrontmatter(filePath)
-      return { frontmatter, filePath }
+      try {
+        const frontmatter = await getContentFrontmatter(filePath)
+        return { frontmatter, filePath }
+      } catch (error) {
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          error.code === 'ENOENT'
+        ) {
+          return null
+        }
+        throw error
+      }
     }),
-  )
+    )
+  ).filter((item): item is ContentListItem => item !== null)
 
   let filtered = items.filter((i) => i.frontmatter.status === 'published')
 
