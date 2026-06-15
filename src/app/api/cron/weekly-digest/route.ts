@@ -4,6 +4,12 @@ import Anthropic from '@anthropic-ai/sdk'
 import { withCronMonitoring } from '@/lib/cron-monitor'
 import { claudeBreaker } from '@/lib/circuit-breaker'
 import { log } from '@/lib/logger'
+import { FALLBACK_QUERY_TIMEOUT_MS } from '@/lib/launch-fallbacks'
+import { withTimeout } from '@/lib/promise-timeout'
+import {
+  formatSupabaseError,
+  isSupabaseTransientError,
+} from '@/lib/supabase/errors'
 import {
   composeWeeklyDigest,
   type DigestContentRef,
@@ -22,6 +28,38 @@ const FALLBACK_WRAP_UP =
 
 function isoDate(d: Date): string {
   return d.toISOString().slice(0, 10)
+}
+
+type WeeklyDigestRunState = {
+  slug: string
+  releases: number
+  newContent: number
+  skipped?: string
+  stage?: string
+}
+
+function normalizeSummary(summary: string | null): string | null {
+  if (!summary) return null
+  if (isSupabaseTransientError(summary)) {
+    return 'Summary unavailable because Supabase was temporarily unreachable.'
+  }
+  return summary
+}
+
+function markSupabaseSkipped(
+  captured: WeeklyDigestRunState,
+  stage: string,
+  error: unknown,
+): { itemsProcessed: number; metadata: WeeklyDigestRunState } {
+  const formattedError = formatSupabaseError(error)
+  log('warn', 'Skipping weekly digest because Supabase is unavailable', {
+    cron: 'weekly-digest',
+    stage,
+    error: formattedError,
+  })
+  captured.skipped = 'supabase_unavailable'
+  captured.stage = stage
+  return { itemsProcessed: 0, metadata: captured }
 }
 
 async function generateWrapUp(
@@ -80,7 +118,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  let captured: { slug: string; releases: number; newContent: number } = {
+  const captured: WeeklyDigestRunState = {
     slug: '',
     releases: 0,
     newContent: 0,
@@ -94,18 +132,27 @@ export async function GET(request: Request) {
       const weekEnding = isoDate(now)
       const weekAgoIso = weekAgoDate.toISOString()
 
-      const { data: releasesRaw, error: releaseErr } = await supabase
-        .from('tool_releases')
-        .select(
-          'version, significance, summary, release_date, tool_id, tools:tool_id(name, slug)',
-        )
-        .gte('release_date', weekAgoIso)
-        .order('release_date', { ascending: false })
+      const releasesResult = await withTimeout(
+        supabase
+          .from('tool_releases')
+          .select(
+            'version, significance, summary, release_date, tool_id, tools:tool_id(name, slug)',
+          )
+          .gte('release_date', weekAgoIso)
+          .order('release_date', { ascending: false }),
+        FALLBACK_QUERY_TIMEOUT_MS,
+        'weekly digest release query',
+      ).catch((error: unknown) => ({ data: null, error }))
+
+      const { data: releasesRaw, error: releaseErr } = releasesResult
 
       if (releaseErr) {
+        if (isSupabaseTransientError(releaseErr)) {
+          return markSupabaseSkipped(captured, 'fetch_releases', releaseErr)
+        }
         log('error', 'Failed to fetch releases for weekly digest', {
           cron: 'weekly-digest',
-          error: releaseErr.message,
+          error: formatSupabaseError(releaseErr),
         })
         throw releaseErr
       }
@@ -123,24 +170,33 @@ export async function GET(request: Request) {
           },
           version: r.version,
           significance: r.significance ?? 'unknown',
-          summary: r.summary ?? null,
+          summary: normalizeSummary(r.summary ?? null),
           release_date: r.release_date,
         }
       })
 
-      const { data: newContentRaw, error: contentErr } = await supabase
-        .from('content_index')
-        .select('slug, title, published_at')
-        .eq('pillar', 'pulse')
-        .eq('status', 'published')
-        .neq('series', 'weekly-digest')
-        .gte('published_at', weekAgoIso)
-        .order('published_at', { ascending: false })
+      const contentResult = await withTimeout(
+        supabase
+          .from('content_index')
+          .select('slug, title, published_at')
+          .eq('pillar', 'pulse')
+          .eq('status', 'published')
+          .neq('series', 'weekly-digest')
+          .gte('published_at', weekAgoIso)
+          .order('published_at', { ascending: false }),
+        FALLBACK_QUERY_TIMEOUT_MS,
+        'weekly digest content query',
+      ).catch((error: unknown) => ({ data: null, error }))
+
+      const { data: newContentRaw, error: contentErr } = contentResult
 
       if (contentErr) {
+        if (isSupabaseTransientError(contentErr)) {
+          return markSupabaseSkipped(captured, 'fetch_content', contentErr)
+        }
         log('error', 'Failed to fetch content for weekly digest', {
           cron: 'weekly-digest',
-          error: contentErr.message,
+          error: formatSupabaseError(contentErr),
         })
         throw contentErr
       }
@@ -162,31 +218,40 @@ export async function GET(request: Request) {
         wrapUp,
       })
 
-      const { error: upsertErr } = await supabase
-        .from('content_index')
-        .upsert(
-          {
-            slug: digest.slug,
-            pillar: 'pulse',
-            content_type: 'brief',
-            title: digest.title,
-            description: digest.description,
-            tools: Array.from(new Set(releases.map((r) => r.tool.slug))),
-            status: 'published',
-            is_premium: false,
-            is_featured: false,
-            published_at: `${digest.publishedAt}T00:00:00Z`,
-            series: 'weekly-digest',
-            body_mdx: digest.mdx,
-          },
-          { onConflict: 'slug' },
-        )
+      const upsertResult = await withTimeout(
+        supabase
+          .from('content_index')
+          .upsert(
+            {
+              slug: digest.slug,
+              pillar: 'pulse',
+              content_type: 'brief',
+              title: digest.title,
+              description: digest.description,
+              tools: Array.from(new Set(releases.map((r) => r.tool.slug))),
+              status: 'published',
+              is_premium: false,
+              is_featured: false,
+              published_at: `${digest.publishedAt}T00:00:00Z`,
+              series: 'weekly-digest',
+              body_mdx: digest.mdx,
+            },
+            { onConflict: 'slug' },
+          ),
+        FALLBACK_QUERY_TIMEOUT_MS,
+        'weekly digest upsert',
+      ).catch((error: unknown) => ({ error }))
+
+      const { error: upsertErr } = upsertResult
 
       if (upsertErr) {
+        if (isSupabaseTransientError(upsertErr)) {
+          return markSupabaseSkipped(captured, 'upsert_digest', upsertErr)
+        }
         log('error', 'Failed to upsert weekly digest', {
           cron: 'weekly-digest',
           slug: digest.slug,
-          error: upsertErr.message,
+          error: formatSupabaseError(upsertErr),
         })
         throw upsertErr
       }
@@ -198,16 +263,14 @@ export async function GET(request: Request) {
         newContent: newContent.length,
       })
 
-      captured = {
-        slug: digest.slug,
-        releases: releases.length,
-        newContent: newContent.length,
-      }
+      captured.slug = digest.slug
+      captured.releases = releases.length
+      captured.newContent = newContent.length
 
       return { itemsProcessed: 1, metadata: captured }
     })
 
-    return NextResponse.json({ success: true, ...captured })
+    return NextResponse.json({ success: !captured.skipped, ...captured })
   } catch (error) {
     return NextResponse.json(
       {

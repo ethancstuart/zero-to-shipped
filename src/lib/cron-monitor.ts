@@ -21,30 +21,49 @@ export async function withCronMonitoring(
 ): Promise<void> {
   const supabase = getServiceClient();
   const startTime = Date.now();
+  let runId: string | undefined;
 
   // Insert run record
-  const { data: run } = await supabase
-    .from("cron_runs")
-    .insert({ cron_name: name, status: "running" })
-    .select()
-    .single();
+  try {
+    const { data: run } = await supabase
+      .from("cron_runs")
+      .insert({ cron_name: name, status: "running" })
+      .select()
+      .single();
+    runId = run?.id;
+  } catch (error) {
+    log("warn", "Cron monitor start write failed", {
+      cron: name,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 
-  log("info", "Cron started", { cron: name, runId: run?.id });
+  log("info", "Cron started", { cron: name, runId });
 
   try {
     const result = await fn();
     const duration = Date.now() - startTime;
 
-    await supabase
-      .from("cron_runs")
-      .update({
-        status: "completed",
-        completed_at: new Date().toISOString(),
-        duration_ms: duration,
-        items_processed: result?.itemsProcessed ?? 0,
-        metadata: result?.metadata ?? {},
-      })
-      .eq("id", run?.id);
+    if (runId) {
+      try {
+        await supabase
+          .from("cron_runs")
+          .update({
+            status: "completed",
+            completed_at: new Date().toISOString(),
+            duration_ms: duration,
+            items_processed: result?.itemsProcessed ?? 0,
+            metadata: result?.metadata ?? {},
+          })
+          .eq("id", runId);
+      } catch (error) {
+        log("warn", "Cron monitor completion write failed", {
+          cron: name,
+          runId,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
 
     log("info", "Cron completed", {
       cron: name,
@@ -55,15 +74,28 @@ export async function withCronMonitoring(
     const duration = Date.now() - startTime;
     const errorMessage = error instanceof Error ? error.message : String(error);
 
-    await supabase
-      .from("cron_runs")
-      .update({
-        status: "failed",
-        completed_at: new Date().toISOString(),
-        duration_ms: duration,
-        error_message: errorMessage,
-      })
-      .eq("id", run?.id);
+    if (runId) {
+      try {
+        await supabase
+          .from("cron_runs")
+          .update({
+            status: "failed",
+            completed_at: new Date().toISOString(),
+            duration_ms: duration,
+            error_message: errorMessage,
+          })
+          .eq("id", runId);
+      } catch (monitorError) {
+        log("warn", "Cron monitor failure write failed", {
+          cron: name,
+          runId,
+          error:
+            monitorError instanceof Error
+              ? monitorError.message
+              : String(monitorError),
+        });
+      }
+    }
 
     Sentry.captureException(error, { tags: { cron: name } });
     log("error", "Cron failed", {
