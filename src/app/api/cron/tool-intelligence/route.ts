@@ -5,14 +5,42 @@ import { classifyRelease } from '@/lib/intelligence/classifier'
 import { checkContentStaleness } from '@/lib/intelligence/staleness'
 import type { AdapterConfig } from '@/lib/intelligence/adapters/types'
 import { withCronMonitoring } from '@/lib/cron-monitor'
-import { supabaseBreaker } from '@/lib/circuit-breaker'
 import { log } from '@/lib/logger'
+import { FALLBACK_QUERY_TIMEOUT_MS } from '@/lib/launch-fallbacks'
+import { withTimeout } from '@/lib/promise-timeout'
+import {
+  formatSupabaseError,
+  isSupabaseTransientError,
+} from '@/lib/supabase/errors'
 import crypto from 'crypto'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!,
 )
+
+type ToolIntelligenceRunState = {
+  success: boolean
+  skipped?: string
+  stage?: string
+}
+
+function markSupabaseSkipped(
+  captured: ToolIntelligenceRunState,
+  stage: string,
+  error: unknown,
+): { itemsProcessed: number; metadata: ToolIntelligenceRunState } {
+  const formattedError = formatSupabaseError(error)
+  log('warn', 'Skipping tool-intelligence cron because Supabase is unavailable', {
+    cron: 'tool-intelligence',
+    stage,
+    error: formattedError,
+  })
+  captured.success = false
+  captured.skipped = 'supabase_unavailable'
+  captured.stage = stage
+  return { itemsProcessed: 0, metadata: captured }
+}
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization')
@@ -21,29 +49,36 @@ export async function GET(request: Request) {
   }
 
   const results: Array<Record<string, unknown>> = []
+  const captured: ToolIntelligenceRunState = {
+    success: true,
+  }
 
   try {
     await withCronMonitoring('tool-intelligence', async () => {
-      const tools = await supabaseBreaker.execute(
-        async () => {
-          const { data, error } = await supabase
-            .from('tools')
-            .select('*')
-            .order('name')
-          if (error) throw error
-          return data
-        },
-        () => {
-          log('warn', 'Supabase unavailable, skipping tool-intelligence cron')
-          return null
-        },
-      )
+      const toolsResult = await withTimeout(
+        supabase
+          .from('tools')
+          .select('*')
+          .order('name'),
+        FALLBACK_QUERY_TIMEOUT_MS,
+        'tool intelligence tools query',
+      ).catch((error: unknown) => ({ data: null, error }))
+
+      const { data: tools, error: toolsErr } = toolsResult
+
+      if (toolsErr) {
+        if (isSupabaseTransientError(toolsErr)) {
+          return markSupabaseSkipped(captured, 'fetch_tools', toolsErr)
+        }
+        log('error', 'Failed to fetch tools for tool-intelligence cron', {
+          cron: 'tool-intelligence',
+          error: formatSupabaseError(toolsErr),
+        })
+        throw toolsErr
+      }
 
       if (!tools) {
-        return {
-          itemsProcessed: 0,
-          metadata: { skipped: 'supabase_unavailable' },
-        }
+        return markSupabaseSkipped(captured, 'fetch_tools', 'No tools returned')
       }
 
       let totalNewReleases = 0
@@ -135,7 +170,11 @@ export async function GET(request: Request) {
           results.push({
             tool: tool.slug,
             status: 'error',
-            error: error instanceof Error ? error.message : 'Unknown error',
+            error: isSupabaseTransientError(error)
+              ? formatSupabaseError(error)
+              : error instanceof Error
+                ? error.message
+                : 'Unknown error',
           })
         }
       }
@@ -146,7 +185,11 @@ export async function GET(request: Request) {
       }
     })
 
-    return NextResponse.json({ results, processedAt: new Date().toISOString() })
+    return NextResponse.json({
+      results,
+      processedAt: new Date().toISOString(),
+      ...captured,
+    })
   } catch (error) {
     return NextResponse.json(
       {
